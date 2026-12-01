@@ -1214,7 +1214,7 @@ es:{
   closedPlr:'Ensayos cerrados', oldPlr:'Anterior al 1/11/2026: sin códigos QTS', legacy:'Referencia antigua (FLT): no está en Control de ensayos',
   alsoIn:p=>`también en ${p}`, noLots:'Aún no ha llegado ninguna muestra.', hiddenN:n=>`${n} recepción${n===1?'':'es'} oculta${n===1?'':'s'} por el filtro`,
   by:'por', units:n=>`${n} ud${n===1?'':'s'}.`, notPrinted:'sin etiqueta', receiveFor:'+ Recibir',
-  noMatch:'Ninguna muestra cumple el filtro.', noPlr:'Ningún PLR cumple el filtro.', pl_tests:'Ensayos', pl_samples:'Muestras recibidas',
+  noMatch:'Ninguna muestra cumple el filtro.', noPlr:'Ningún PLR cumple el filtro.', pl_tests:'Ensayos', pl_samples:'Muestras recibidas', pl_sortT:'Ordenar por PLR: ascendente, descendente o por estado (lo más urgente primero)',
   empty_h:'Aún no hay muestras ni ensayos', empty_p:'Importa el Excel de ARAS en Importar ARAS: cada PLR aparecerá aquí, listo para recibir sus muestras. También puedes recibir muestras de un PLR escribiéndolo a mano.',
   c_sample:'Muestra', c_plr:'PLR · QTP', c_desc:'Descripción', c_proj:'Proyecto', c_phase:'Fase proyecto', c_state:'Estado', c_pn:'Part number', c_sn:'Nº serie', c_loc:'Ubicación', c_recv:'Recepción', c_com:'Comentarios',
   several:'varios', expandAll:'Desplegar todo', collapseAll:'Contraer todo', listHelp:'Cada recepción (QTS-xxxxx) agrupa sus unidades (-1, -2…). El estado de cada unidad se cambia en la tabla; el resto, abriendo la recepción.',
@@ -1301,7 +1301,7 @@ en:{
   closedPlr:'Tests closed', oldPlr:'Before 1/11/2026: no QTS codes', legacy:'Old reference (FLT): not in Control de ensayos',
   alsoIn:p=>`also in ${p}`, noLots:'No samples have arrived yet.', hiddenN:n=>`${n} reception${n===1?'':'s'} hidden by the filter`,
   by:'by', units:n=>`${n} unit${n===1?'':'s'}`, notPrinted:'no label', receiveFor:'+ Receive',
-  noMatch:'No samples match the filter.', noPlr:'No PLRs match the filter.', pl_tests:'Tests', pl_samples:'Samples received',
+  noMatch:'No samples match the filter.', noPlr:'No PLRs match the filter.', pl_tests:'Tests', pl_samples:'Samples received', pl_sortT:'Sort by PLR: ascending, descending or by state (most urgent first)',
   empty_h:'No samples or tests yet', empty_p:'Import the ARAS export in Import ARAS: each PLR will show up here, ready to receive its samples. You can also receive samples for a PLR by typing it.',
   c_sample:'Sample', c_plr:'PLR · QTP', c_desc:'Description', c_proj:'Project', c_phase:'Project phase', c_state:'Status', c_pn:'Part number', c_sn:'Serial no.', c_loc:'Location', c_recv:'Received', c_com:'Comments',
   several:'several', expandAll:'Expand all', collapseAll:'Collapse all', listHelp:'Each reception (QTS-xxxxx) groups its units (-1, -2…). Change the status of a unit in the table; everything else by opening the reception.',
@@ -1683,8 +1683,8 @@ const ta=tx;
 const stName=s=>tx('stl')[s]||s, prioName=p=>tx('prio')[p]||p, resName=r=>tx('res')[r]||r, unitName=u=>tx('unit')[u]||u, unitS=u=>tx('unitS')[u]||u, eqStName=s=>tx('eqst')[s]||s;
 const smpSt=s=>tx('st')[s]||s;
 S.samples=[];
-S.smp={openPlr:new Set(),sv:'plr',sst:new Set(SMP_DEFAULT),phase:'',onlyMissing:false,collapsed:new Set(),sel:new Set(),edit:null,rc:null,lb:null,prop:{}};
-try{if(localStorage.getItem('tl.smp.view')==='list') S.smp.sv='list';}catch(e){}
+S.smp={openPlr:new Set(),psort:'',sv:'plr',sst:new Set(SMP_DEFAULT),phase:'',onlyMissing:false,collapsed:new Set(),sel:new Set(),edit:null,rc:null,lb:null,prop:{}};
+try{if(localStorage.getItem('tl.smp.view')==='list') S.smp.sv='list'; const o=localStorage.getItem('tl.smp.psort'); if(o==='asc'||o==='desc') S.smp.psort=o;}catch(e){}
 
 /* Helpers */
 const smpLive=l=>(l.units||[]).filter(u=>!u.removed);
@@ -2006,10 +2006,10 @@ function smpByPlr(){
     /* A PLR with nothing to show passes only while the state and phase filters are untouched (PLRs still waiting for samples),
        and a PLR from before SMP_SINCE only when searched for. */
     return g.active&&!V.phase&&smpDefaultStates()&&(!g.old||!!q);
-  }).sort((a,b)=>a.rank-b.rank||b.plr.localeCompare(a.plr));
+  }).sort(V.psort==='asc'?(a,b)=>a.plr.localeCompare(b.plr):V.psort==='desc'?(a,b)=>b.plr.localeCompare(a.plr):(a,b)=>a.rank-b.rank||b.plr.localeCompare(a.plr));
   if(!gs.length) return `<div class="empty-ok">${esc(tx('noPlr'))}</div>`;
   /* One row per PLR; it opens to show its tests, its QTS codes and the actions. A single result opens by itself. */
-  return `<div class="plist"><div class="prow-h" aria-hidden="true"><span>PLR</span><span>${esc(tx('c_proj'))}</span><span>${esc(tx('pl_tests'))}</span><span>${esc(tx('pl_samples'))}</span><span>${esc(tx('c_state'))}</span></div>${gs.map(g=>smpCard(g,gs.length===1)).join('')}</div>`;
+  return `<div class="plist"><div class="prow-h"><button type="button" class="psort" data-sa="psort" aria-label="${esc(tx('pl_sortT'))}" title="${esc(tx('pl_sortT'))}">PLR <i>${V.psort==='asc'?'▲':V.psort==='desc'?'▼':'↕'}</i></button><span>${esc(tx('c_proj'))}</span><span>${esc(tx('pl_tests'))}</span><span>${esc(tx('pl_samples'))}</span><span>${esc(tx('c_state'))}</span></div>${gs.map(g=>smpCard(g,gs.length===1)).join('')}</div>`;
 }
 function smpCard(g,only){
   const V=S.smp, shown=g.lots.filter(l=>smpInState(l)&&(!V.phase||l.phase===V.phase)).sort((a,b)=>a.code.localeCompare(b.code)), hidden=g.lots.length-shown.length;
@@ -2578,6 +2578,8 @@ document.addEventListener('click',ev=>{
   else if(a==='gen-add'){V.gen.groups.push({desc:'',qty:1}); smpGenRender(); const i=dlg.querySelector(`[data-gen="desc"][data-i="${V.gen.groups.length-1}"]`); if(i) i.focus();}
   else if(a==='gen-rm'){V.gen.groups.splice(+el.dataset.i,1); smpGenRender();}
   else if(a==='gen-ok'){el.disabled=true; Promise.resolve(smpGenSave()).finally(()=>{if(el.isConnected) el.disabled=false;});}
+  /* PLR header: by state (the default, most urgent first) → PLR ascending → PLR descending. */
+  else if(a==='psort'){V.psort=V.psort===''?'asc':V.psort==='asc'?'desc':''; try{localStorage.setItem('tl.smp.psort',V.psort);}catch(e){} render();}
   else if(a==='mx') smpOpenMx(el.dataset.plr);
   else if(a==='mx-save'){el.disabled=true; Promise.resolve(smpSaveMx()).finally(()=>{if(el.isConnected) el.disabled=false;});}
   else if(a==='prop-mode'){const p=el.dataset.plr; V.prop[p]={...(V.prop[p]||{}),mode:el.dataset.m,qty:{}}; smpPropRerender();}

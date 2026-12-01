@@ -278,6 +278,17 @@ async function entrar(page, email, nombre, es = false) {
         assert.ok(await tarjeta.locator('[data-sa="gen"]').isVisible(), 'sigue abierta');
         assert.deepEqual(await page.$$eval('[data-sa="sst"]', (e) => e.map((x) => x.textContent)), ['Pendiente de recibir', 'Recibida', 'En ensayo', 'Almacenada', 'Desechada']);
       });
+      await check('Vista por PLR: la cabecera PLR ordena ascendente, descendente o por estado, y se recuerda', async () => {
+        const plrs = () => page.$$eval('details.prow', (e) => e.map((x) => x.dataset.plr));
+        const porEstado = await plrs();
+        await page.click('[data-sa="psort"]');
+        assert.deepEqual(await plrs(), [...porEstado].sort());
+        await page.click('[data-sa="psort"]');
+        assert.deepEqual(await plrs(), [...porEstado].sort().reverse());
+        assert.equal(await page.evaluate(() => localStorage.getItem('tl.smp.psort')), 'desc');
+        await page.click('[data-sa="psort"]');
+        assert.deepEqual(await plrs(), porEstado);
+      });
       await check('Generar códigos: grupos definidos a mano, cada uno un QTS con sus unidades; un solo PUT', async () => {
         await tarjeta.locator('[data-sa="gen"]').click();
         await page.waitForSelector('.gen-tbl');
