@@ -318,6 +318,21 @@ async function entrar(page, email, nombre, es = false) {
         assert.deepEqual(lab.bloqueadas, []);
         assert.deepEqual(erroresReales(errores), []);
       });
+      await check('Borrar el último código creado libera su número: el siguiente lo vuelve a usar', async () => {
+        const codigos = () => Object.values(lab.datos('lab-data', FICHERO).muestras).map((x) => x.code).sort();
+        const ultimo = codigos().pop();
+        await tarjeta.locator('.lot', { hasText: 'Bomba tipo B' }).click();
+        await page.waitForSelector('#dlg [data-sa="del"]');
+        assert.match(await page.textContent('#dlg .eyebrow'), new RegExp(ultimo));
+        const antes = lab.puts.length;
+        await page.click('#dlg [data-sa="del"]'); await page.click('#dlg [data-sa="del"]'); // pide confirmar
+        await waitFor(() => lab.puts.length === antes + 1);
+        assert.ok(!codigos().includes(ultimo));
+        await tarjeta.locator('[data-sa="gen"]').click();
+        await page.waitForSelector('.gen-tbl');
+        assert.match(await page.textContent('[data-genc="0"]'), new RegExp('^' + ultimo));
+        await page.click('#dlg [data-act="close"]');
+      });
       await ctx.close();
     }
     {

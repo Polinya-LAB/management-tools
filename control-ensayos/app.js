@@ -1725,7 +1725,9 @@ function smpPieces(p){
 const smpOld=p=>{if(PREVIEW&&DEMO) return false; const ts=smpTestsOfPlr(p); return ts.length>0&&ts.every(x=>String(x.created||x.imported||'').slice(0,10)<SMP_SINCE)&&!S.samples.some(l=>(l.plrs||[]).includes(smpPlrKey(p)));};
 const smpRecv=p=>S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(p))).reduce((a,l)=>a+smpIn(l).length,0);
 const smpNum=l=>+((String(l.code||'').match(/\d{5}/)||[0])[0]);
-const smpNextSeq=()=>Math.max(+((S.cfg.samples||{}).seq)||0,0,...S.samples.map(smpNum))+1;
+/* The next QTS number follows the highest code that exists: deleting the last code created frees its number again.
+   (config.samples.seq is still written with each creation, but no longer read.) */
+const smpNextSeq=()=>Math.max(0,...S.samples.map(smpNum))+1;
 const smpFmtCode=n=>`QTS-${String(n).padStart(5,'0')}`;
 const smpLegacy=p=>/^FLT/i.test(p);
 const smpWho=id=>id?(personById(id)?.nombre||id):'';
