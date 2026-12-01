@@ -266,7 +266,18 @@ async function entrar(page, email, nombre, es = false) {
       const { ctx, page, lab, errores } = await abrir(browser, MUESTRAS, { idioma: 'es' });
       await entrar(page, 'marta.m@fluidra.com', 'Marta Muestras', true);
       await page.click('#tabs [data-view="samples"]');
-      const tarjeta = page.locator('.pcard', { hasText: 'PLR900005' }).first();
+      // Vista por PLR: una fila por PLR, que se despliega para ver sus ensayos, sus códigos y los botones.
+      const tarjeta = page.locator('details.prow[data-plr="PLR900005"]');
+      await check('Vista por PLR: listado compacto; la fila se despliega y sigue abierta al redibujar', async () => {
+        assert.equal(await page.textContent('[data-sa="sv"][data-v="list"]'), 'Por QTS');
+        assert.ok(await tarjeta.locator('summary').isVisible());
+        assert.ok(await tarjeta.locator('[data-sa="gen"]').isHidden(), 'plegada al principio');
+        await tarjeta.locator('summary .plr').click();
+        assert.ok(await tarjeta.locator('[data-sa="gen"]').isVisible());
+        await page.fill('#q', 'PLR9'); await page.fill('#q', '');
+        assert.ok(await tarjeta.locator('[data-sa="gen"]').isVisible(), 'sigue abierta');
+        assert.deepEqual(await page.$$eval('[data-sa="sst"]', (e) => e.map((x) => x.textContent)), ['Pendiente de recibir', 'Recibida', 'En ensayo', 'Almacenada', 'Desechada']);
+      });
       await check('Generar códigos: grupos definidos a mano, cada uno un QTS con sus unidades; un solo PUT', async () => {
         await tarjeta.locator('[data-sa="gen"]').click();
         await page.waitForSelector('.gen-tbl');
@@ -303,6 +314,20 @@ async function entrar(page, email, nombre, es = false) {
         assert.deepEqual(de('Bomba tipo B'), ['t-demo-052', 't-demo-051']);
         await page.waitForFunction(() => !document.querySelector('#dlg').open);
         assert.match((await tarjeta.locator('.qlines').innerText()).replace(/\s+/g, ' '), /4\/3.*1\/1/);
+      });
+      await check('Editor de un ensayo: abajo salen solo las muestras asignadas a ese PLR + QTP', async () => {
+        await tarjeta.locator('.qlines [data-act="edit"]', { hasText: 'QTP9003' }).click();
+        await page.waitForSelector('#dlg .lots .lot');
+        const bloque = page.locator('#dlg .lots').last();
+        assert.match(await page.locator('#dlg').innerText(), /MUESTRAS DE ESTE ENSAYO · 0 \/ 1/i);
+        assert.equal(await bloque.locator('.lot').count(), 1, 'solo el código con unidades de este ensayo');
+        assert.match(await bloque.locator('.lot').innerText(), /Bomba tipo B/);
+        assert.equal(await bloque.locator('.uchips .u').count(), 1, 'y solo su unidad asignada');
+        await page.click('#dlg [data-act="close"]');
+        await tarjeta.locator('.qlines [data-act="edit"]', { hasText: 'QTP9002' }).click();
+        await page.waitForSelector('#dlg .lots .lot');
+        assert.equal(await page.locator('#dlg .lots').last().locator('.uchips .u').count(), 4);
+        await page.click('#dlg [data-act="close"]');
       });
       await check('Ficha del código: su propia tabla; cambiarla guarda la lista de cada unidad y la etiqueta lleva su QTP', async () => {
         await tarjeta.locator('.lot', { hasText: 'Bomba tipo B' }).click();

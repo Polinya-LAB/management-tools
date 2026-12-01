@@ -1162,9 +1162,11 @@ async function setTech(id,techId){
    more PLRs; its tests are the ARAS tests (PLR · QTP) of those PLRs, so an ARAS import updates them here too.
    Units whose codes come from an ARAS request start as "expected" and count as received once someone receives them.
    All its texts go through tx(). */
-const SMP=['expected','received','waiting','testing','tested','stored','returned','scrapped'];
+const SMP=['expected','received','testing','stored','scrapped'];
+/* States retired on 1/12/2026 and what their units become when the data is read (saved back with the next change). */
+const SMP_OLD={waiting:'received',tested:'stored',returned:'scrapped'};
 const SMP_CLS={expected:'exp',received:'plan',waiting:'cola',testing:'curso',tested:'inf',stored:'cerr',returned:'endu',scrapped:'canc'};
-const SMP_DEFAULT=['expected','received','waiting','testing','tested','stored'];
+const SMP_DEFAULT=['expected','received','testing','stored'];
 /* Sample codes started on this date: PLRs already imported before it and still without receptions are not chased for samples. */
 const SMP_SINCE='2026-11-01';
 const SMP_PHASES=['Feasibility','MSL','ESL','Pilot','Production','N/A'];
@@ -1196,12 +1198,12 @@ es:{
   au_e_save:'Tu sesión ha caducado y el cambio no se ha guardado. Vuelve a entrar y repítelo.', au_e_perm:'No puedes cambiar datos: tu cuenta no tiene permiso de edición en esta app. Pídeselo a un administrador.',
   tab:'Muestras', title:'Muestras',
   search:'Buscar o escanear: QTS, PLR, QTP, proyecto, nº serie…',
-  byPlr:'Por PLR', list:'Lista',
+  byPlr:'Por PLR', list:'Por QTS',
   receive:'+ Recibir muestras', labels:n=>`Etiquetas${n?` · ${n} por imprimir`:''}`,
-  k_inlab:'En el laboratorio', k_inlab_s:'unidades recibidas, sin devolver',
-  k_wait:'En espera', k_wait_s:'recibidas, sin empezar ensayo',
+  k_inlab:'En el laboratorio', k_inlab_s:'recibidas, en ensayo o almacenadas',
+  k_wait:'Recibidas', k_wait_s:'sin empezar ensayo',
   k_test:'En ensayo', k_test_s:'unidades en un ensayo',
-  k_done:'Ensayadas', k_done_s:'falta decidir: guardar, devolver o desechar',
+  k_done:'Almacenadas', k_done_s:'guardadas en el laboratorio',
   k_miss:'PLR con muestras pendientes', k_miss_s:'faltan piezas por recibir',
   k_lbl:'Etiquetas por imprimir', k_lbl_s:'unidades sin etiqueta',
   show:'Mostrar:', phaseAll:'Todas las fases', onlyMissing:'Solo PLR con muestras pendientes',
@@ -1212,7 +1214,7 @@ es:{
   closedPlr:'Ensayos cerrados', oldPlr:'Anterior al 1/11/2026: sin códigos QTS', legacy:'Referencia antigua (FLT): no está en Control de ensayos',
   alsoIn:p=>`también en ${p}`, noLots:'Aún no ha llegado ninguna muestra.', hiddenN:n=>`${n} recepción${n===1?'':'es'} oculta${n===1?'':'s'} por el filtro`,
   by:'por', units:n=>`${n} ud${n===1?'':'s'}.`, notPrinted:'sin etiqueta', receiveFor:'+ Recibir',
-  noMatch:'Ninguna muestra cumple el filtro.', noPlr:'Ningún PLR cumple el filtro.',
+  noMatch:'Ninguna muestra cumple el filtro.', noPlr:'Ningún PLR cumple el filtro.', pl_tests:'Ensayos', pl_samples:'Muestras recibidas',
   empty_h:'Aún no hay muestras ni ensayos', empty_p:'Importa el Excel de ARAS en Importar ARAS: cada PLR aparecerá aquí, listo para recibir sus muestras. También puedes recibir muestras de un PLR escribiéndolo a mano.',
   c_sample:'Muestra', c_plr:'PLR · QTP', c_desc:'Descripción', c_proj:'Proyecto', c_phase:'Fase proyecto', c_state:'Estado', c_pn:'Part number', c_sn:'Nº serie', c_loc:'Ubicación', c_recv:'Recepción', c_com:'Comentarios',
   several:'varios', expandAll:'Desplegar todo', collapseAll:'Contraer todo', listHelp:'Cada recepción (QTS-xxxxx) agrupa sus unidades (-1, -2…). El estado de cada unidad se cambia en la tabla; el resto, abriendo la recepción.',
@@ -1265,7 +1267,7 @@ es:{
   expN:n=>`${n} pendiente${n===1?'':'s'} de recibir`,
   impProp:n=>`${n} PLR con códigos de muestra por validar.`, impGo:'Ir a Muestras',
   log_gen:n=>`Códigos generados desde ARAS (${n} ud${n===1?'':'s'}.)`,
-  ed_title:p=>`Muestras de ${p}`, ed_none:'Aún no se ha recibido ninguna muestra de este PLR.', chip:(r,p)=>p?`Muestras ${r}/${p}`:`Muestras ${r}`, notFound:c=>`No hay ninguna muestra ${c}.`
+  ed_title:p=>`Muestras de ${p}`, ed_test:'Muestras de este ensayo', ed_noneT:(n,p)=>`Este ensayo no tiene muestras asignadas (${p} tiene ${n} unidad${n===1?'':'es'}; se asignan en Muestras).`, ed_none:'Aún no hay muestras de este PLR.', chip:(r,p)=>p?`Muestras ${r}/${p}`:`Muestras ${r}`, notFound:c=>`No hay ninguna muestra ${c}.`
 },
 en:{
   au_btn:'Sign in', au_btn_t:'Sign in with your email to view and change the data', au_eyebrow:'Access', au_title:'Sign in with your email',
@@ -1283,12 +1285,12 @@ en:{
   au_e_save:'Your session has expired and the change was not saved. Sign in again and repeat it.', au_e_perm:'You cannot change data: your account does not have edit access to this app. Ask an administrator.',
   tab:'Samples', title:'Samples',
   search:'Search or scan: QTS, PLR, QTP, project, serial no.…',
-  byPlr:'By PLR', list:'List',
+  byPlr:'By PLR', list:'By QTS',
   receive:'+ Receive samples', labels:n=>`Labels${n?` · ${n} to print`:''}`,
-  k_inlab:'In the lab', k_inlab_s:'units received, not returned',
-  k_wait:'Waiting', k_wait_s:'received, test not started',
+  k_inlab:'In the lab', k_inlab_s:'received, under test or stored',
+  k_wait:'Received', k_wait_s:'test not started',
   k_test:'Under test', k_test_s:'units in a test',
-  k_done:'Tested', k_done_s:'to decide: store, return or scrap',
+  k_done:'Stored', k_done_s:'kept in the lab',
   k_miss:'PLRs missing samples', k_miss_s:'pieces still to receive',
   k_lbl:'Labels to print', k_lbl_s:'units without a label',
   show:'Show:', phaseAll:'All phases', onlyMissing:'Only PLRs missing samples',
@@ -1299,7 +1301,7 @@ en:{
   closedPlr:'Tests closed', oldPlr:'Before 1/11/2026: no QTS codes', legacy:'Old reference (FLT): not in Control de ensayos',
   alsoIn:p=>`also in ${p}`, noLots:'No samples have arrived yet.', hiddenN:n=>`${n} reception${n===1?'':'s'} hidden by the filter`,
   by:'by', units:n=>`${n} unit${n===1?'':'s'}`, notPrinted:'no label', receiveFor:'+ Receive',
-  noMatch:'No samples match the filter.', noPlr:'No PLRs match the filter.',
+  noMatch:'No samples match the filter.', noPlr:'No PLRs match the filter.', pl_tests:'Tests', pl_samples:'Samples received',
   empty_h:'No samples or tests yet', empty_p:'Import the ARAS export in Import ARAS: each PLR will show up here, ready to receive its samples. You can also receive samples for a PLR by typing it.',
   c_sample:'Sample', c_plr:'PLR · QTP', c_desc:'Description', c_proj:'Project', c_phase:'Project phase', c_state:'Status', c_pn:'Part number', c_sn:'Serial no.', c_loc:'Location', c_recv:'Received', c_com:'Comments',
   several:'several', expandAll:'Expand all', collapseAll:'Collapse all', listHelp:'Each reception (QTS-xxxxx) groups its units (-1, -2…). Change the status of a unit in the table; everything else by opening the reception.',
@@ -1352,7 +1354,7 @@ en:{
   expN:n=>`${n} expected`,
   impProp:n=>`${n} PLR${n===1?'':'s'} with sample codes to validate.`, impGo:'Go to Samples',
   log_gen:n=>`Codes created from ARAS (${n} unit${n===1?'':'s'})`,
-  ed_title:p=>`Samples of ${p}`, ed_none:'No samples of this PLR have been received yet.', chip:(r,p)=>p?`Samples ${r}/${p}`:`Samples ${r}`, notFound:c=>`There is no sample ${c}.`
+  ed_title:p=>`Samples of ${p}`, ed_test:'Samples of this test', ed_noneT:(n,p)=>`This test has no samples assigned (${p} has ${n} unit${n===1?'':'s'}; they are assigned in Samples).`, ed_none:'There are no samples of this PLR yet.', chip:(r,p)=>p?`Samples ${r}/${p}`:`Samples ${r}`, notFound:c=>`There is no sample ${c}.`
 }};
 /* Texts of Control de ensayos and Ocupación (and the parts Muestras shares with them), as key:[es,en]. Values written to
    the data (statuses, priorities, units, results…) stay in English: the display maps below only change how they are shown. */
@@ -1681,7 +1683,7 @@ const ta=tx;
 const stName=s=>tx('stl')[s]||s, prioName=p=>tx('prio')[p]||p, resName=r=>tx('res')[r]||r, unitName=u=>tx('unit')[u]||u, unitS=u=>tx('unitS')[u]||u, eqStName=s=>tx('eqst')[s]||s;
 const smpSt=s=>tx('st')[s]||s;
 S.samples=[];
-S.smp={sv:'plr',sst:new Set(SMP_DEFAULT),phase:'',onlyMissing:false,collapsed:new Set(),sel:new Set(),edit:null,rc:null,lb:null,prop:{}};
+S.smp={openPlr:new Set(),sv:'plr',sst:new Set(SMP_DEFAULT),phase:'',onlyMissing:false,collapsed:new Set(),sel:new Set(),edit:null,rc:null,lb:null,prop:{}};
 try{if(localStorage.getItem('tl.smp.view')==='list') S.smp.sv='list';}catch(e){}
 
 /* Helpers */
@@ -1760,7 +1762,7 @@ function smpGroups(){
 }
 function smpKpis(){
   const U=S.samples.flatMap(smpLive), n=s=>U.filter(u=>u.state===s).length;
-  return {inlab:U.filter(u=>!['expected','returned','scrapped'].includes(u.state)).length,wait:n('received')+n('waiting'),test:n('testing'),done:n('tested'),
+  return {inlab:n('received')+n('testing')+n('stored'),wait:n('received'),test:n('testing'),done:n('stored'),
     miss:smpMissingCount(),lbl:U.filter(u=>!u.printed).length};
 }
 const smpChased=g=>g.active&&!g.old;
@@ -1949,15 +1951,18 @@ function smpTestChip(t){
 }
 function smpEditorBlock(t){
   if(!t||!t.plr) return '';
-  const lots=S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(t.plr))).sort((a,b)=>a.code.localeCompare(b.code));
-  const p=smpPieces(t.plr), r=smpRecv(t.plr);
-  return `<div><div class="row" style="margin-bottom:6px"><p class="eyebrow">${esc(tx('ed_title',t.plr))} · ${r}${p?` / ${p}`:''}</p><span class="sp"></span>${S.ro?'':`<button type="button" class="btn sm" data-sa="receive" data-plr="${esc(t.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
-    ${lots.length?`<div class="lots">${lots.map(l=>smpLotBtn(l,t.plr)).join('')}</div>`:`<p class="note">${esc(tx('ed_none'))}</p>`}</div>`;
+  /* Only the units assigned to this test (PLR + QTP), grouped by their QTS code. */
+  const mine=smpUnitsOfTest(t), by=new Map(); mine.forEach(({l,u})=>{ if(!by.has(l)) by.set(l,new Set()); by.get(l).add(u.n); });
+  const lots=[...by.keys()].sort((a,b)=>a.code.localeCompare(b.code)), r=mine.filter(({u})=>u.state!=='expected').length;
+  const total=S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(t.plr))).reduce((a,l)=>a+smpLive(l).length,0);
+  return `<div><div class="row" style="margin-bottom:6px"><p class="eyebrow">${esc(tx('ed_test'))} · ${r}${mine.length?` / ${mine.length}`:''}</p><span class="sp"></span>${S.ro?'':`<button type="button" class="btn sm" data-sa="receive" data-plr="${esc(t.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
+    ${lots.length?`<div class="lots">${lots.map(l=>smpLotBtn(l,t.plr,by.get(l))).join('')}</div>`:`<p class="note">${esc(total?tx('ed_noneT',total,t.plr):tx('ed_none'))}</p>`}</div>`;
 }
-function smpLotBtn(l,plr){
-  const others=(l.plrs||[]).filter(p=>p!==smpPlrKey(plr));
+/* only: unit numbers to show (the ones of a test); without it, every unit of the code. */
+function smpLotBtn(l,plr,only){
+  const others=(l.plrs||[]).filter(p=>p!==smpPlrKey(plr)), us=(l.units||[]).filter(u=>!only||only.has(u.n));
   return `<button type="button" class="lot" data-sa="lot" data-id="${esc(l.id)}"><span class="ref">${esc(l.code)}</span><span class="ds">${esc(l.desc)}</span>${smpPhase(l.phase)}
-    <span class="m2"><span class="uchips">${(l.units||[]).map(u=>smpChipU(l,u)).join('')}</span><span>${esc(tx('units',smpLive(l).length))}</span>${others.length?`<span class="chip">${esc(tx('alsoIn',others.join(', ')))}</span>`:''}<span>${fmt(l.received)}</span>${l.loc?`<span>📍 ${esc(l.loc)}</span>`:''}</span></button>`;
+    <span class="m2"><span class="uchips">${us.map(u=>smpChipU(l,u)).join('')}</span><span>${esc(tx('units',us.filter(u=>!u.removed).length))}</span>${others.length?`<span class="chip">${esc(tx('alsoIn',others.join(', ')))}</span>`:''}<span>${fmt(l.received)}</span>${l.loc?`<span>📍 ${esc(l.loc)}</span>`:''}</span></button>`;
 }
 
 /* ---------- Samples view ---------- */
@@ -2003,9 +2008,10 @@ function smpByPlr(){
     return g.active&&!V.phase&&smpDefaultStates()&&(!g.old||!!q);
   }).sort((a,b)=>a.rank-b.rank||b.plr.localeCompare(a.plr));
   if(!gs.length) return `<div class="empty-ok">${esc(tx('noPlr'))}</div>`;
-  return `<div class="pgrid">${gs.map(smpCard).join('')}</div>`;
+  /* One row per PLR; it opens to show its tests, its QTS codes and the actions. A single result opens by itself. */
+  return `<div class="plist"><div class="prow-h" aria-hidden="true"><span>PLR</span><span>${esc(tx('c_proj'))}</span><span>${esc(tx('pl_tests'))}</span><span>${esc(tx('pl_samples'))}</span><span>${esc(tx('c_state'))}</span></div>${gs.map(g=>smpCard(g,gs.length===1)).join('')}</div>`;
 }
-function smpCard(g){
+function smpCard(g,only){
   const V=S.smp, shown=g.lots.filter(l=>smpInState(l)&&(!V.phase||l.phase===V.phase)).sort((a,b)=>a.code.localeCompare(b.code)), hidden=g.lots.length-shown.length;
   const pct=g.pieces?Math.min(100,g.recv/g.pieces*100):(g.recv?100:0);
   const status=g.legacy?`<span class="wtag mut">${esc(tx('legacy'))}</span>`
@@ -2014,13 +2020,18 @@ function smpCard(g){
     :g.recv===0?`<span class="wtag crit">${esc(tx('none'))}</span>`
     :g.pieces&&g.recv<g.pieces?`<span class="wtag">${esc(tx('missing',g.pieces-g.recv))}</span>`
     :g.pieces&&g.recv>g.pieces?`<span class="wtag mut">${esc(tx('extra',g.recv-g.pieces))}</span>`:`<span class="wtag ok">${esc(tx('complete'))}</span>`;
-  return `<article class="pcard ${g.rc}">
-    <div class="pc-h"><div class="who"><span class="plr">${esc(g.plr)}</span><div class="chips">${smpProj(g.project)}</div>${g.requester?`<span class="by">${esc(tx('by'))} ${esc(g.requester)}</span>`:''}</div>
-      <div class="recv"><b>${g.recv}</b>${g.pieces?` / ${g.pieces}`:''}<br>${esc(g.pieces?tx('recvOf',g.recv,g.pieces):tx('recvN'))}<div class="prog"><span style="width:${pct}%"></span></div></div></div>
+  const open=only||V.openPlr.has(g.plr);
+  return `<details class="pcard prow ${g.rc}" data-plr="${esc(g.plr)}" ${open?'open':''}>
+    <summary><span class="plr">${esc(g.plr)}</span>
+      <span class="pj"><span class="chips">${smpProj(g.project)}</span>${g.requester?`<span class="by">${esc(tx('by'))} ${esc(g.requester)}</span>`:''}</span>
+      <span class="nt">${g.tests.length||'—'}</span>
+      <span class="recv"><b>${g.recv}</b>${g.pieces?` / ${g.pieces}`:''}<span class="prog"><span style="width:${pct}%"></span></span></span>
+      <span class="stt">${status}${g.exp.length?`<span class="wtag mut">${esc(tx('expN',g.exp.length))}</span>`:''}</span></summary>
+    <div class="prow-b">
     ${g.tests.length?`<ol class="qlines">${g.tests.map(x=>`<li><span class="seq">${esc(x.sequence||'·')}</span><button type="button" class="link ref" data-act="edit" data-id="${esc(x.id)}">${esc(x.qtp)}</button><span class="tt" title="${esc(x.title)}">${esc(x.title)}</span>${g.lots.length?`<span class="mx-n" title="${esc(tx('mx_nT'))}">${smpUnitsOfTest(x).length}${+x.pieces?`/${+x.pieces}`:''}</span>`:''}${estPill(x.status)}${resTag(x.result)}</li>`).join('')}</ol>`:''}
     <div class="lots">${shown.map(l=>smpLotBtn(l,g.plr)).join('')||(g.lots.length?'':`<p class="note">${esc(tx('noLots'))}</p>`)}${hidden?`<span class="hidden-n">${esc(tx('hiddenN',hidden))}</span>`:''}</div>
-    <div class="pc-f">${status}${g.exp.length?`<span class="wtag mut">${esc(tx('expN',g.exp.length))}</span>`:''}<span class="sp"></span>${g.legacy||S.ro?'':`${g.exp.length?`<button class="btn sm primary" data-sa="recv-exp" data-plr="${esc(g.plr)}">${esc(tx('recvExp',g.exp.length))}</button>`:''}${g.lots.length&&g.tests.length>1?`<button class="btn sm" data-sa="mx" data-plr="${esc(g.plr)}">${esc(tx('mx_btn'))}</button>`:''}<button class="btn sm" data-sa="gen" data-plr="${esc(g.plr)}">${esc(tx('gen'))}</button><button class="btn sm" data-sa="assign" data-plr="${esc(g.plr)}">${esc(tx('assign'))}</button><button class="btn sm" data-sa="receive" data-plr="${esc(g.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
-  </article>`;
+    <div class="pc-f"><span class="sp"></span>${g.legacy||S.ro?'':`${g.exp.length?`<button class="btn sm primary" data-sa="recv-exp" data-plr="${esc(g.plr)}">${esc(tx('recvExp',g.exp.length))}</button>`:''}${g.lots.length&&g.tests.length>1?`<button class="btn sm" data-sa="mx" data-plr="${esc(g.plr)}">${esc(tx('mx_btn'))}</button>`:''}<button class="btn sm" data-sa="gen" data-plr="${esc(g.plr)}">${esc(tx('gen'))}</button><button class="btn sm" data-sa="assign" data-plr="${esc(g.plr)}">${esc(tx('assign'))}</button><button class="btn sm" data-sa="receive" data-plr="${esc(g.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
+  </div></details>`;
 }
 function smpList(){
   const V=S.smp, lots=S.samples.filter(smpVisible).sort((a,b)=>b.code.localeCompare(a.code));
@@ -2548,7 +2559,7 @@ document.addEventListener('click',ev=>{
     if(k==='lbl') return smpOpenLabels(smpPending());
     S.q=''; V.phase='';
     if(k==='miss'){V.sv='plr'; V.onlyMissing=true; V.sst=new Set(SMP_DEFAULT);}
-    else {V.sv='list'; V.onlyMissing=false; V.sst=new Set({inlab:SMP_DEFAULT.filter(s=>s!=='expected'),wait:['received','waiting'],test:['testing'],done:['tested']}[k]);}
+    else {V.sv='list'; V.onlyMissing=false; V.sst=new Set({inlab:['received','testing','stored'],wait:['received'],test:['testing'],done:['stored']}[k]);}
     render();}
   else if(a==='labels-pending'){const keys=smpPending(); smpOpenLabels(keys.length?keys:[...V.sel]);}
   else if(a==='print-sel') smpOpenLabels([...V.sel]);
@@ -2575,6 +2586,8 @@ document.addEventListener('click',ev=>{
   else if(a==='prop-skip') smpSkip(el.dataset.plr);
   else if(a==='recv-exp'){const g=smpGroups().find(x=>x.plr===el.dataset.plr); if(g&&g.exp.length){const n=g.exp.length; smpSetStates(g.exp,'received').then(()=>toast(tx('recvDone',n)));}}
 });
+/* Open PLR rows stay open across redraws. */
+document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('details.prow>summary'); if(!sm) return; const d=sm.parentElement; d.open?S.smp.openPlr.delete(d.dataset.plr):S.smp.openPlr.add(d.dataset.plr);},true);
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target.id==='smp-lt-add'){ev.preventDefault(); smpLtAdd();} });
 document.addEventListener('input',ev=>{
   const el=ev.target;
@@ -3023,7 +3036,9 @@ dl={};
 relang();
 (async()=>{
   let pending=false; const later=()=>{ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; render(); if(dlg.open) liveHints();}); };
-  const sub=(col,key)=>db.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(x=>({id:x.id,...x.data()})); S.loaded.add(key); later();});
+  const sub=(col,key)=>db.collection(col).onSnapshot(snap=>{S[key]=snap.docs.map(x=>({id:x.id,...x.data()}));
+    if(key==='samples') S.samples.forEach(l=>{ if((l.units||[]).some(u=>SMP_OLD[u.state])) l.units=l.units.map(u=>SMP_OLD[u.state]?{...u,state:SMP_OLD[u.state]}:u); });
+    S.loaded.add(key); later();});
   sub(COL.tests,'tests'); sub(COL.people,'people'); sub(COL.equipment,'equipment'); sub(COL.qtps,'qtps'); sub(COL.samples,'samples');
   db.collection('config').onSnapshot(snap=>{S.cfg={}; snap.docs.forEach(x=>S.cfg[x.id]=x.data()); S.loaded.add('cfg'); later();});
   if(LA&&!(PREVIEW&&DEMO)){ await LA.listo; const s=await LA.sesion();
