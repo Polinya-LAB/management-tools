@@ -46,6 +46,9 @@ function datosExtra(lab) {
   const base = d.tests['t-demo-002'];
   // Importado después del corte de códigos QTS (SMP_SINCE): los PLR anteriores no reciben propuesta.
   d.tests['t-demo-004'] = { ...base, plr: 'PLR900004', qtp: 'QTP9002', title: 'Grifo demo D - ciclos', pieces: 2, sequence: 1, created: '2026-11-05T09:00:00Z', imported: '2026-11-05T09:00:00Z' };
+  // Un PLR con dos líneas de ensayo, para repartir sus unidades entre ellas en la tabla de asignación.
+  d.tests['t-demo-051'] = { ...base, plr: 'PLR900005', qtp: 'QTP9002', title: 'Bomba demo E - temperatura', pieces: 3, sequence: 1, created: '2026-11-05T09:00:00Z', imported: '2026-11-05T09:00:00Z' };
+  d.tests['t-demo-052'] = { ...base, plr: 'PLR900005', qtp: 'QTP9003', title: 'Bomba demo E - embalaje', pieces: 1, sequence: 2, created: '2026-11-05T09:00:00Z', imported: '2026-11-05T09:00:00Z' };
   d.tests['t-demo-qr'] = { ...base, plr: 'PLR003715', qtp: 'QTP9001', title: 'Filtro demo QR - resistencia', pieces: 0 };
   lab.fijarDatos('lab-data', FICHERO, d);
 }
@@ -255,6 +258,65 @@ async function entrar(page, email, nombre, es = false) {
         assert.deepEqual(lab.bloqueadas, []);
         assert.deepEqual(erroresReales(errores), []);
         assert.deepEqual(errores.otros404(), []);
+      });
+      await ctx.close();
+    }
+    {
+      // Códigos por grupos y tabla de asignación: qué unidad va a qué ensayo (PLR + QTP).
+      const { ctx, page, lab, errores } = await abrir(browser, MUESTRAS, { idioma: 'es' });
+      await entrar(page, 'marta.m@fluidra.com', 'Marta Muestras', true);
+      await page.click('#tabs [data-view="samples"]');
+      const tarjeta = page.locator('.pcard', { hasText: 'PLR900005' }).first();
+      await check('Generar códigos: grupos definidos a mano, cada uno un QTS con sus unidades; un solo PUT', async () => {
+        await tarjeta.locator('[data-sa="gen"]').click();
+        await page.waitForSelector('.gen-tbl');
+        assert.equal(await page.locator('[data-gen="desc"]').count(), 1, 'empieza con un grupo');
+        assert.equal(await page.inputValue('[data-gen="qty"][data-i="0"]'), '3', 'con la línea más grande de ARAS');
+        await page.fill('[data-gen="desc"][data-i="0"]', 'Bomba tipo A');
+        await page.click('[data-sa="gen-add"]');
+        await page.fill('[data-gen="desc"][data-i="1"]', 'Bomba tipo B');
+        await page.fill('[data-gen="qty"][data-i="1"]', '2');
+        assert.match(await page.textContent('#smp-gen-sum'), /2 códigos QTS · 5 unidades/);
+        const antes = lab.puts.length;
+        await page.click('[data-sa="gen-ok"]');
+        await page.waitForSelector('#dlg[data-kind="smp-mx"] table.mx');
+        assert.equal(lab.puts.length, antes + 1);
+        const m = Object.values(lab.puts[antes].data.muestras).filter((x) => (x.plrs || []).includes('PLR900005'));
+        assert.deepEqual(m.map((x) => [x.desc, x.units.length]).sort(), [['Bomba tipo A', 3], ['Bomba tipo B', 2]]);
+        assert.ok(m.every((x) => x.units.every((u) => Array.isArray(u.tests) && u.tests.length === 0)), 'con varios ensayos empiezan sin asignar');
+        assert.equal(new Set(m.map((x) => x.code)).size, 2);
+      });
+      await check('Tabla de asignación: las primeras N de un código, una unidad suelta y los totales por ensayo', async () => {
+        const totales = () => page.$$eval('.mx thead .mx-c', (e) => e.map((x) => x.textContent));
+        assert.deepEqual(await totales(), ['0 / 3', '0 / 1']);
+        const n = page.locator('.mx-g [data-mxn]');
+        await n.nth(0).fill('3'); await n.nth(0).blur(); // tipo A entero al primer ensayo
+        await n.nth(3).fill('1'); await n.nth(3).blur(); // la primera de tipo B al segundo
+        await page.locator('.mx tbody tr:not(.mx-g) input[data-mx]').nth(8).check(); // B-2 al primer ensayo, a mano
+        assert.deepEqual(await totales(), ['4 / 3', '1 / 1']);
+        const antes = lab.puts.length;
+        await page.click('[data-sa="mx-save"]');
+        await waitFor(() => lab.puts.length === antes + 1);
+        const m = Object.values(lab.puts[antes].data.muestras).filter((x) => (x.plrs || []).includes('PLR900005'));
+        const de = (desc) => m.find((x) => x.desc === desc).units.map((u) => u.tests.join('+'));
+        assert.deepEqual(de('Bomba tipo A'), ['t-demo-051', 't-demo-051', 't-demo-051']);
+        assert.deepEqual(de('Bomba tipo B'), ['t-demo-052', 't-demo-051']);
+        await page.waitForFunction(() => !document.querySelector('#dlg').open);
+        assert.match((await tarjeta.locator('.qlines').innerText()).replace(/\s+/g, ' '), /4\/3.*1\/1/);
+      });
+      await check('Ficha del código: su propia tabla; cambiarla guarda la lista de cada unidad y la etiqueta lleva su QTP', async () => {
+        await tarjeta.locator('.lot', { hasText: 'Bomba tipo B' }).click();
+        await page.waitForSelector('#smp-lot-tests table.mx');
+        assert.deepEqual(await page.$$eval('#smp-lot-tests .mx tbody tr:not(.mx-g) input[data-mx]', (e) => e.map((x) => x.checked)), [false, true, true, false]);
+        await page.locator('#smp-lot-tests .mx tbody tr:not(.mx-g) input[data-mx]').nth(2).uncheck(); // B-2 deja el primer ensayo
+        const antes = lab.puts.length;
+        await page.click('#dlg button[type="submit"]');
+        await waitFor(() => lab.puts.length === antes + 1);
+        const b = Object.values(lab.puts[antes].data.muestras).find((x) => x.desc === 'Bomba tipo B');
+        assert.deepEqual(b.units.map((u) => u.tests), [['t-demo-052'], []]);
+        assert.match(await page.evaluate((id) => smpLabel(`${id}:1`, { ...smpLblCfg(), size: '11354', code: 'none' }), Object.entries(lab.puts[antes].data.muestras).find(([, x]) => x.desc === 'Bomba tipo B')[0]), /QTP9003/);
+        assert.deepEqual(lab.bloqueadas, []);
+        assert.deepEqual(erroresReales(errores), []);
       });
       await ctx.close();
     }

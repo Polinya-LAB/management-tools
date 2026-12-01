@@ -1076,7 +1076,7 @@ async function saveDialog(){
   if(dlg.dataset.kind==='gh') return saveGh();
   if(dlg.dataset.kind==='smp-rc') return smpSaveReceive(false);
   if(dlg.dataset.kind==='smp-lot') return smpSaveLot();
-  if(dlg.dataset.kind==='smp-lb'||dlg.dataset.kind==='smp-gen'||dlg.dataset.kind==='smp-as') return;
+  if(dlg.dataset.kind==='smp-lb'||dlg.dataset.kind==='smp-gen'||dlg.dataset.kind==='smp-as'||dlg.dataset.kind==='smp-mx') return;
   if(!db||S.ro) return;
   const kind=dlg.dataset.kind, id=dlg.dataset.id, f=readForm(), now=nowIso(), T=iso(todayMs());
   try{
@@ -1234,7 +1234,7 @@ es:{
   lot_eyebrow:c=>`Recepción ${c}`, addUnit:'+ Añadir unidad', allTo:'Todas a…', withdraw:'Retirar', restore:'Recuperar',
   printed:'Impresa', notPrintedS:'Pendiente', history:'Historial', del:'Eliminar recepción', delArm:'Pulsa otra vez para eliminar',
   deleted:c=>`Recepción ${c} eliminada. Su número no se vuelve a usar.`, unitsHelp:'Las unidades retiradas conservan su número: no se reutiliza. Una unidad nueva recibe el siguiente sufijo libre.',
-  linked:'Ensayos enlazados', linkedHelp:'Desmarca los ensayos que no usan estas muestras. Para reutilizarlas en otra petición, asígnalas a otro PLR.', ltAdd:'Asignar a otro PLR', ltRm:'Quitar este PLR', assign:'Usar muestras existentes', as_eyebrow:'Reutilizar muestras', as_title:p=>`Muestras existentes para ${p}`, as_help:'Elige las recepciones QTS que se vuelven a usar en este PLR. Mantienen sus códigos y etiquetas; quedan enlazadas a todos los ensayos del PLR (puedes desmarcar alguno en la ficha de cada recepción).', as_ok:'Asignar al PLR', as_n:n=>`${n} recepci${n===1?'ón':'ones'} elegida${n===1?'':'s'}`, as_done:(n,p)=>`${n} recepci${n===1?'ón asignada':'ones asignadas'} a ${p}`, printLot:'Imprimir etiquetas',
+  linked:'Ensayos enlazados', linkedHelp:'Marca a qué ensayo va cada unidad; el número de la primera fila asigna las primeras N. Para reutilizar las muestras en otra petición, asígnalas a otro PLR.', ltAdd:'Asignar a otro PLR', ltRm:'Quitar este PLR', assign:'Usar muestras existentes', as_eyebrow:'Reutilizar muestras', as_title:p=>`Muestras existentes para ${p}`, as_help:'Elige las recepciones QTS que se vuelven a usar en este PLR. Mantienen sus códigos y etiquetas; quedan enlazadas a todos los ensayos del PLR (puedes desmarcar alguno en la ficha de cada recepción).', as_ok:'Asignar al PLR', as_n:n=>`${n} recepci${n===1?'ón':'ones'} elegida${n===1?'':'s'}`, as_done:(n,p)=>`${n} recepci${n===1?'ón asignada':'ones asignadas'} a ${p}`, printLot:'Imprimir etiquetas',
   log_recv:n=>`Recibida (${n} ud${n===1?'':'s'}.)`, log_state:(c,a,b)=>`${c}: ${a} → ${b}`, log_add:c=>`${c} añadida`, log_rm:c=>`${c} retirada`, log_back:c=>`${c} recuperada`, log_edit:'Datos de la recepción editados', log_plrAdd:p=>`Asignada también a ${p}`, log_plrRm:p=>`Quitada de ${p}`, log_tests:'Ensayos enlazados cambiados', log_print:n=>`${n} etiqueta${n===1?'':'s'} impresa${n===1?'':'s'}`,
   lb_eyebrow:'Etiquetas · DYMO LabelWriter 550', lb_title:n=>`Imprimir ${n} etiqueta${n===1?'':'s'}`, lb_units:'Unidades', lb_all:'Todas', lb_noneSel:'Ninguna',
   lb_size:'Etiqueta', lb_rot:'Giro al imprimir', lb_rot90:'90° a la derecha', lb_rot270:'90° a la izquierda', lb_rot0:'Sin giro (horizontal)', lb_rot180:'180°', lb_code:'Código', qr:'QR (abre los ensayos del PLR en Control de ensayos)', bar:'Código de barras (Code 128)', noCode:'Sin código',
@@ -1257,8 +1257,10 @@ es:{
   prop_code:'Código', prop_qtp:'Ensayos (QTP)', prop_units:'Unidades', prop_desc:'Descripción',
   propDone:n=>`${n} código${n===1?'':'s'} QTS creado${n===1?'':'s'}.`, propNone:'No hay ninguna unidad que generar.',
   propSkipped:p=>`${p} descartado. Puedes generar sus códigos más tarde desde su tarjeta.`,
-  gen:'Generar códigos', gen_eyebrow:'Códigos de muestra desde ARAS', gen_title:p=>`Generar códigos · ${p}`,
-  gen_help:n=>n?`Este PLR ya tiene ${n} unidad${n===1?'':'es'} con código. La propuesta cubre las piezas de ARAS que faltan; ajusta las unidades si hace falta.`:'La propuesta sale de las piezas pedidas en ARAS; ajusta las unidades si hace falta.',
+  gen:'Generar códigos', gen_eyebrow:'Códigos de muestra', gen_custom:'Definir grupos…', gen_add:'+ Añadir grupo', gen_rm:'Quitar', gen_ok:'Crear códigos', gen_descPh:'Qué muestras son (p. ej. Bomba tipo A)', gen_sum:(g,u)=>`${g} código${g===1?'':'s'} QTS · ${u} unidad${u===1?'':'es'}`, gen_title:p=>`Generar códigos · ${p}`,
+  gen_help:n=>`Cada grupo es un código QTS con sus unidades (QTS-00010-1, -2…). Crea un grupo por cada tipo de muestra${n?`; este PLR ya tiene ${n} unidad${n===1?'':'es'} con código`:''}. A qué ensayo va cada unidad se elige después, en la tabla de asignación.`,
+  mx_btn:'Asignar a ensayos', mx_eyebrow:'Muestras y ensayos', mx_title:p=>`Asignar muestras a ensayos · ${p}`, mx_help:'Marca a qué ensayo va cada unidad; una unidad puede ir a varios. En la fila de cada código, el número asigna sus primeras N unidades a ese ensayo. Debajo de cada ensayo: unidades asignadas / piezas pedidas en ARAS.',
+  mx_units:'Muestras', mx_of:(a,p)=>`${a} / ${p}`, mx_n:a=>`${a}`, mx_first:(c,q)=>`Unidades de ${c} para ${q}`, mx_firstT:'Cuántas unidades de este código van a este ensayo (las primeras)', mx_saved:'Asignación guardada', mx_noTests:'Este PLR no tiene ensayos en Control de ensayos.', mx_noUnits:'No hay unidades que asignar.', mx_nT:'Unidades asignadas / piezas pedidas',
   recvExp:n=>`✓ Marcar recibidas (${n})`, recvDone:n=>`${n} unidad${n===1?'':'es'} marcada${n===1?'':'s'} como recibida${n===1?'':'s'}.`,
   expN:n=>`${n} pendiente${n===1?'':'s'} de recibir`,
   impProp:n=>`${n} PLR con códigos de muestra por validar.`, impGo:'Ir a Muestras',
@@ -1319,7 +1321,7 @@ en:{
   lot_eyebrow:c=>`Reception ${c}`, addUnit:'+ Add unit', allTo:'Set all to…', withdraw:'Withdraw', restore:'Restore',
   printed:'Printed', notPrintedS:'Pending', history:'History', del:'Delete reception', delArm:'Press again to delete',
   deleted:c=>`Reception ${c} deleted. Its number is not used again.`, unitsHelp:'Withdrawn units keep their number: it is never reused. A new unit gets the next free suffix.',
-  linked:'Linked tests', linkedHelp:'Untick the tests these samples are not for. To reuse them in another request, assign them to another PLR.', ltAdd:'Assign to another PLR', ltRm:'Remove this PLR', assign:'Use existing samples', as_eyebrow:'Reuse samples', as_title:p=>`Existing samples for ${p}`, as_help:'Pick the QTS receptions that are used again in this PLR. They keep their codes and labels and are linked to all the tests of the PLR (untick any in each reception).', as_ok:'Assign to PLR', as_n:n=>`${n} reception${n===1?'':'s'} picked`, as_done:(n,p)=>`${n} reception${n===1?'':'s'} assigned to ${p}`, printLot:'Print labels',
+  linked:'Linked tests', linkedHelp:'Tick which test each unit goes to; the number in the first row assigns the first N. To reuse the samples in another request, assign them to another PLR.', ltAdd:'Assign to another PLR', ltRm:'Remove this PLR', assign:'Use existing samples', as_eyebrow:'Reuse samples', as_title:p=>`Existing samples for ${p}`, as_help:'Pick the QTS receptions that are used again in this PLR. They keep their codes and labels and are linked to all the tests of the PLR (untick any in each reception).', as_ok:'Assign to PLR', as_n:n=>`${n} reception${n===1?'':'s'} picked`, as_done:(n,p)=>`${n} reception${n===1?'':'s'} assigned to ${p}`, printLot:'Print labels',
   log_recv:n=>`Received (${n} unit${n===1?'':'s'})`, log_state:(c,a,b)=>`${c}: ${a} → ${b}`, log_add:c=>`${c} added`, log_rm:c=>`${c} withdrawn`, log_back:c=>`${c} restored`, log_edit:'Reception details edited', log_plrAdd:p=>`Also assigned to ${p}`, log_plrRm:p=>`Removed from ${p}`, log_tests:'Linked tests changed', log_print:n=>`${n} label${n===1?'':'s'} printed`,
   lb_eyebrow:'Labels · DYMO LabelWriter 550', lb_title:n=>`Print ${n} label${n===1?'':'s'}`, lb_units:'Units', lb_all:'All', lb_noneSel:'None',
   lb_size:'Label', lb_rot:'Print rotation', lb_rot90:'90° clockwise', lb_rot270:'90° counter-clockwise', lb_rot0:'No rotation (landscape)', lb_rot180:'180°', lb_code:'Code', qr:'QR (opens the PLR tests in Control de ensayos)', bar:'Barcode (Code 128)', noCode:'No code',
@@ -1342,8 +1344,10 @@ en:{
   prop_code:'Code', prop_qtp:'Tests (QTP)', prop_units:'Units', prop_desc:'Description',
   propDone:n=>`${n} QTS code${n===1?'':'s'} created.`, propNone:'There are no units to create.',
   propSkipped:p=>`${p} dismissed. You can create its codes later from its card.`,
-  gen:'Create codes', gen_eyebrow:'Sample codes from ARAS', gen_title:p=>`Create codes · ${p}`,
-  gen_help:n=>n?`This PLR already has ${n} unit${n===1?'':'s'} with a code. The proposal covers the ARAS pieces still missing; change the units if needed.`:'The proposal comes from the pieces requested in ARAS; change the units if needed.',
+  gen:'Create codes', gen_eyebrow:'Sample codes', gen_custom:'Define groups…', gen_add:'+ Add group', gen_rm:'Remove', gen_ok:'Create codes', gen_descPh:'Which samples these are (e.g. Pump type A)', gen_sum:(g,u)=>`${g} QTS code${g===1?'':'s'} · ${u} unit${u===1?'':'s'}`, gen_title:p=>`Create codes · ${p}`,
+  gen_help:n=>`Each group is one QTS code with its units (QTS-00010-1, -2…). Create one group per kind of sample${n?`; this PLR already has ${n} unit${n===1?'':'s'} with a code`:''}. Which test each unit goes to is chosen afterwards, in the assignment table.`,
+  mx_btn:'Assign to tests', mx_eyebrow:'Samples and tests', mx_title:p=>`Assign samples to tests · ${p}`, mx_help:'Tick which test each unit goes to; a unit can go to several. In the row of each code, the number assigns its first N units to that test. Under each test: units assigned / pieces requested in ARAS.',
+  mx_units:'Samples', mx_of:(a,p)=>`${a} / ${p}`, mx_n:a=>`${a}`, mx_first:(c,q)=>`Units of ${c} for ${q}`, mx_firstT:'How many units of this code go to this test (the first ones)', mx_saved:'Assignment saved', mx_noTests:'This PLR has no tests in Control de ensayos.', mx_noUnits:'There are no units to assign.', mx_nT:'Units assigned / pieces requested',
   recvExp:n=>`✓ Mark received (${n})`, recvDone:n=>`${n} unit${n===1?'':'s'} marked as received.`,
   expN:n=>`${n} expected`,
   impProp:n=>`${n} PLR${n===1?'':'s'} with sample codes to validate.`, impGo:'Go to Samples',
@@ -1689,17 +1693,33 @@ const smpByKey=k=>{const [id,n]=String(k).split(':'); const l=S.samples.find(x=>
 const smpPlrKey=p=>String(p||'').trim().toUpperCase();
 const smpBySeq=(a,b)=>(+a.sequence||99)-(+b.sequence||99)||String(a.qtp).localeCompare(String(b.qtp));
 const smpTestsOfPlr=p=>S.tests.filter(x=>smpPlrKey(x.plr)===smpPlrKey(p)).sort(smpBySeq);
-/* Tests of a reception: the ones ticked at reception; for a PLR with none ticked (e.g. imported from ARAS later), all of its tests. */
-function smpLotTests(l){
+/* Tests of a reception as a whole: the ones ticked at reception; for a PLR with none ticked (e.g. imported from ARAS
+   later), all of its tests. Units without their own list follow this. */
+function smpLotBase(l){
   const ids=new Set(l.tests||[]);
   return (l.plrs||[]).flatMap(p=>{const all=smpTestsOfPlr(p), picked=all.filter(x=>ids.has(x.id)); return picked.length?picked:all;});
 }
+/* Tests of one unit. A unit assigned in the table (u.tests, possibly empty) goes to exactly those tests of the
+   reception's PLRs; any other unit goes to the tests of its reception. */
+function smpUnitTests(l,u){
+  if(!Array.isArray(u.tests)) return smpLotBase(l);
+  const ids=new Set(u.tests); return (l.plrs||[]).flatMap(p=>smpTestsOfPlr(p).filter(x=>ids.has(x.id)));
+}
+/* Tests of a reception: those of any of its units. */
+function smpLotTests(l){
+  const L=smpLive(l); if(!L.some(u=>Array.isArray(u.tests))) return smpLotBase(l);
+  const seen=new Set(); return L.flatMap(u=>smpUnitTests(l,u)).filter(x=>!seen.has(x.id)&&seen.add(x.id));
+}
+/* Live units assigned to a test, as {l,u}. */
+const smpUnitsOfTest=t=>S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(t.plr))).flatMap(l=>smpLive(l).filter(u=>smpUnitTests(l,u).some(x=>x.id===t.id)).map(u=>({l,u})));
 /* Pieces a PLR expects: its lines share the samples (the largest number of pieces of a line), unless its receptions are
    split per QTP line, as "different per QTP" creates them: then each line brings its own pieces. */
 function smpPieces(p){
   const ts=smpTestsOfPlr(p), ids=new Set(ts.map(x=>x.id)), own=new Set();
-  S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(p))).forEach(l=>{const mine=(l.tests||[]).filter(id=>ids.has(id)); if(mine.length===1) own.add(mine[0]);});
-  return own.size>1?ts.reduce((a,x)=>a+(+x.pieces||0),0):Math.max(0,...ts.map(x=>+x.pieces||0));
+  S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(p))).forEach(l=>{const mine=smpLive(l).some(u=>Array.isArray(u.tests))?[]:(l.tests||[]).filter(id=>ids.has(id)); if(mine.length===1) own.add(mine[0]);});
+  const aras=own.size>1?ts.reduce((a,x)=>a+(+x.pieces||0),0):Math.max(0,...ts.map(x=>+x.pieces||0));
+  /* Codes created by hand (two kinds of sample, more units than the largest line...) are expected too. */
+  return Math.max(aras,S.samples.filter(l=>(l.plrs||[]).includes(smpPlrKey(p))).reduce((a,l)=>a+smpLive(l).length,0));
 }
 /* The preview's example data is dated relative to today, so the cut-off does not apply to it. */
 const smpOld=p=>{if(PREVIEW&&DEMO) return false; const ts=smpTestsOfPlr(p); return ts.length>0&&ts.every(x=>String(x.created||x.imported||'').slice(0,10)<SMP_SINCE)&&!S.samples.some(l=>(l.plrs||[]).includes(smpPlrKey(p)));};
@@ -1775,7 +1795,7 @@ function smpPropBlock(P,next){
       ${P.canSplit?`<span class="sp"></span><span class="muted" style="font-size:13px">${esc(tx('prop_mode'))}</span><div class="seg" role="group" aria-label="${esc(tx('prop_mode'))}"><button type="button" data-sa="prop-mode" data-plr="${esc(P.plr)}" data-m="plr" aria-pressed="${P.mode==='plr'}">${esc(tx('prop_plr'))}</button><button type="button" data-sa="prop-mode" data-plr="${esc(P.plr)}" data-m="line" aria-pressed="${P.mode==='line'}">${esc(tx('prop_line'))}</button></div>`:''}</div>
     <div class="scroll-x"><table class="utbl"><thead><tr><th>${esc(tx('prop_code'))}</th><th>${esc(tx('prop_qtp'))}</th><th>${esc(tx('prop_units'))}</th><th>${esc(tx('prop_desc'))}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
-const smpPropActs=p=>`<button type="button" class="btn sm ghost" data-sa="prop-skip" data-plr="${esc(p)}">${esc(tx('prop_skip'))}</button><span class="sp"></span><button type="button" class="btn sm" data-sa="prop-ok" data-plr="${esc(p)}">${esc(tx('prop_ok'))}</button><button type="button" class="btn sm primary" data-sa="prop-ok-print" data-plr="${esc(p)}">🏷 ${esc(tx('prop_okPrint'))}</button>`;
+const smpPropActs=p=>`<button type="button" class="btn sm ghost" data-sa="prop-skip" data-plr="${esc(p)}">${esc(tx('prop_skip'))}</button><button type="button" class="btn sm ghost" data-sa="gen" data-plr="${esc(p)}">${esc(tx('gen_custom'))}</button><span class="sp"></span><button type="button" class="btn sm" data-sa="prop-ok" data-plr="${esc(p)}">${esc(tx('prop_ok'))}</button><button type="button" class="btn sm primary" data-sa="prop-ok-print" data-plr="${esc(p)}">🏷 ${esc(tx('prop_okPrint'))}</button>`;
 function smpPropPanel(){
   if(S.ro||S.noDb) return ''; const Ps=smpProposals(); if(!Ps.length) return '';
   const next={n:smpNextSeq()};
@@ -1803,20 +1823,126 @@ async function smpSkip(p){
   try{await db.doc('config/samples').set({...smpCfg(),skip:{...(smpCfg().skip||{}),[p]:true},updated:nowIso()}); delete S.smp.prop[p]; toast(tx('propSkipped',p)); render();}catch(e){toast(errMsg(e));}
 }
 /* "Create codes" on a PLR card: the same proposal in a dialog, also for a dismissed PLR or one ARAS has changed. */
+/* "Create codes" on a PLR card: the groups are defined by hand. Each group is one QTS code with its description and
+   its number of units (QTS-00010-1…16); which tests each unit goes to is chosen afterwards in the assignment table. */
 function smpOpenGen(p){
-  if(S.ro) return; p=smpPlrKey(p); S.smp.prop[p]={...(S.smp.prop[p]||{}),force:true};
+  if(S.ro) return; p=smpPlrKey(p); const P=smpProposal(p);
+  /* One group to start with, sized to the largest line still missing; more are added by hand. */
+  S.smp.gen={plr:p,groups:[{desc:'',qty:Math.max(1,...P.groups.map(g=>g.need))}]};
   dlg.dataset.kind='smp-gen'; dlg.dataset.id=p; smpGenRender(); if(!dlg.open) dlg.showModal();
 }
 function smpGenRender(){
-  const P=smpProposal(dlg.dataset.id);
-  dlg.innerHTML=smpShell(tx('gen_eyebrow'),tx('gen_title',P.plr),`<p class="note">${esc(tx('gen_help',P.have))}</p>${smpPropBlock(P,{n:smpNextSeq()})}`,
-    `<span class="sp"></span><button type="button" class="btn ghost" data-act="close">${esc(tx('cancel'))}</button><button type="button" class="btn" data-sa="prop-ok" data-plr="${esc(P.plr)}">${esc(tx('prop_ok'))}</button><button type="button" class="btn primary" data-sa="prop-ok-print" data-plr="${esc(P.plr)}">🏷 ${esc(tx('prop_okPrint'))}</button>`);
+  const G=S.smp.gen, P=smpProposal(G.plr); let n=smpNextSeq();
+  const rows=G.groups.map((g,i)=>{const c=g.qty>0?smpFmtCode(n++)+(g.qty>1?`-1…${g.qty}`:'-1'):'';
+    return `<tr><td class="ref nowrap" data-genc="${i}">${c?esc(c):'<span class="muted">—</span>'}</td>
+      <td><input data-gen="desc" data-i="${i}" value="${esc(g.desc)}" placeholder="${esc(tx('gen_descPh'))}" aria-label="${esc(tx('prop_desc'))} ${i+1}"></td>
+      <td><input type="number" min="0" max="200" data-gen="qty" data-i="${i}" value="${g.qty}" aria-label="${esc(tx('prop_units'))} ${i+1}"></td>
+      <td>${G.groups.length>1?`<button type="button" class="btn sm ghost danger" data-sa="gen-rm" data-i="${i}">${esc(tx('gen_rm'))}</button>`:''}</td></tr>`;}).join('');
+  dlg.innerHTML=smpShell(tx('gen_eyebrow'),tx('gen_title',P.plr),`<p class="note">${esc(tx('gen_help',P.have))}</p>
+    <div class="scroll-x"><table class="utbl gen-tbl"><thead><tr><th>${esc(tx('prop_code'))}</th><th>${esc(tx('prop_desc'))}</th><th>${esc(tx('prop_units'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-sa="gen-add">${esc(tx('gen_add'))}</button><span class="note" id="smp-gen-sum"></span></div>`,
+    `<span class="sp"></span><button type="button" class="btn ghost" data-act="close">${esc(tx('cancel'))}</button><button type="button" class="btn primary" data-sa="gen-ok">${esc(tx('gen_ok'))}</button>`);
+  smpGenSum();
+}
+/* Code previews and the total, without redrawing the inputs being typed in. */
+function smpGenSum(){
+  const G=S.smp.gen; let n=smpNextSeq();
+  G.groups.forEach((g,i)=>{const td=dlg.querySelector(`[data-genc="${i}"]`); if(td) td.innerHTML=g.qty>0?esc(smpFmtCode(n++)+(g.qty>1?`-1…${g.qty}`:'-1')):'<span class="muted">—</span>';});
+  const tot=G.groups.reduce((a,g)=>a+(g.qty>0?g.qty:0),0), el=$('#smp-gen-sum'); if(el) el.textContent=tx('gen_sum',G.groups.filter(g=>g.qty>0).length,tot);
+  const b=dlg.querySelector('[data-sa="gen-ok"]'); if(b) b.disabled=!tot;
+}
+async function smpGenSave(){
+  if(S.ro||!db) return; const G=S.smp.gen, P=smpProposal(G.plr), all=smpTestsOfPlr(G.plr);
+  const groups=G.groups.filter(g=>g.qty>0); if(!groups.length) return;
+  if(groups.some(g=>!String(g.desc||'').trim())) return formErr(tx('errDesc'));
+  let n=smpNextSeq()-1; const now=nowIso(), jobs=[], skip={...(smpCfg().skip||{})};
+  /* With a single test there is nothing to choose; with several, the units start unassigned and the table opens next. */
+  const tests=all.length===1?[all[0].id]:[];
+  for(const g of groups){ n++; const id=rid();
+    const units=Array.from({length:g.qty},(_,i)=>({n:i+1,state:'expected',serial:'',loc:'',note:'',removed:false,printed:false,tests:[...tests]}));
+    jobs.push(db.doc(`${COL.samples}/${id}`).set({code:smpFmtCode(n),plrs:[G.plr],tests:[],desc:String(g.desc).trim(),pn:'',phase:'',project:P.project,received:'',by:'',loc:'',comments:'',
+      units,source:'Manual',log:[smpLog('log_gen',g.qty)],created:now,updated:now})); }
+  delete skip[G.plr]; delete S.smp.prop[G.plr];
+  jobs.push(db.doc('config/samples').set({...smpCfg(),seq:n,skip,updated:now}));
+  try{await Promise.all(jobs); toast(tx('propDone',groups.length)); render(); if(all.length>1) smpOpenMx(G.plr); else dlg.close();}
+  catch(e){formErr(errMsg(e));}
+}
+
+/* ---------- Assignment table: which unit goes to which test (PLR + QTP) ----------
+   Rows are units grouped by QTS code, columns are tests. The same table is used for all the codes of a PLR (button on
+   its card) and, inside a reception, for its own units. M = {lots:[{id,code,desc,units}], cols:[tests], sel:Map key→Set
+   of test ids, dirty:Set of reception ids whose table was touched}. Only touched receptions get their units' lists
+   written; the rest keep following their reception. */
+const smpMxKey=(id,n)=>`${id}:${n}`;
+function smpMxModel(lots,cols){
+  const M={lots:lots.map(l=>({id:l.id,code:l.code,desc:l.desc,units:l.units||[]})),cols,sel:new Map(),dirty:new Set()}, ids=new Set(cols.map(x=>x.id));
+  lots.forEach(l=>(l.units||[]).forEach(u=>M.sel.set(smpMxKey(l.id,u.n),new Set(smpUnitTests(l,u).map(x=>x.id).filter(id=>ids.has(id))))));
+  return M;
+}
+const smpMxLive=g=>g.units.filter(u=>!u.removed);
+/* Units assigned to a test: the ones in the table plus those of receptions that are not in it. */
+function smpMxCount(M,t){
+  const inM=new Set(M.lots.map(g=>g.id));
+  const out=S.samples.filter(l=>!inM.has(l.id)&&(l.plrs||[]).includes(smpPlrKey(t.plr))).reduce((a,l)=>a+smpLive(l).filter(u=>smpUnitTests(l,u).some(x=>x.id===t.id)).length,0);
+  return out+M.lots.reduce((a,g)=>a+smpMxLive(g).filter(u=>(M.sel.get(smpMxKey(g.id,u.n))||new Set()).has(t.id)).length,0);
+}
+function smpMxHtml(M){
+  if(!M.cols.length) return `<p class="note">${esc(tx('mx_noTests'))}</p>`;
+  if(!M.lots.some(g=>smpMxLive(g).length)) return `<p class="note">${esc(tx('mx_noUnits'))}</p>`;
+  const multi=new Set(M.cols.map(x=>smpPlrKey(x.plr))).size>1, dis=S.ro?'disabled':'';
+  /* ARAS can repeat a QTP in a PLR (one line per kind of sample): the repeats are numbered (1), (2)… */
+  const rep=x=>{const same=M.cols.filter(y=>smpPlrKey(y.plr)===smpPlrKey(x.plr)&&y.qtp===x.qtp); return same.length>1?` (${same.indexOf(x)+1})`:'';};
+  const head=M.cols.map(x=>`<th class="mx-t" title="${esc(x.title||'')}">${multi?`<small>${esc(x.plr)}</small>`:''}<span class="ref">${esc(x.qtp)}${rep(x)}</span><small class="tt">${esc(x.title||'')}</small><small class="mx-c" data-mxc="${esc(x.id)}"></small></th>`).join('');
+  const body=M.lots.map(g=>{const L=smpMxLive(g); if(!L.length) return '';
+    return `<tr class="mx-g"><th scope="rowgroup"><span class="ref">${esc(g.code)}</span> <span class="ds">${esc(g.desc||'')}</span><small>${esc(tx('units',L.length))}</small></th>
+      ${M.cols.map(x=>`<td><input type="number" min="0" max="${L.length}" data-mxn="${esc(g.id)}|${esc(x.id)}" aria-label="${esc(tx('mx_first',g.code,x.qtp))}" title="${esc(tx('mx_firstT'))}" ${dis}></td>`).join('')}</tr>
+      ${L.map(u=>`<tr><th scope="row" class="ref">-${u.n}</th>${M.cols.map(x=>`<td><input type="checkbox" data-mx="${esc(smpMxKey(g.id,u.n))}|${esc(x.id)}" aria-label="${esc(g.code)}-${u.n} · ${esc(x.qtp)}" ${dis}></td>`).join('')}</tr>`).join('')}`;}).join('');
+  return `<div class="scroll-x mx-wrap"><table class="mx"><thead><tr><th>${esc(tx('mx_units'))}</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+/* Ticks, counts per code and totals per test, from the model. */
+function smpMxPaint(M,root){
+  root.querySelectorAll('[data-mx]').forEach(c=>{const [k,t]=c.dataset.mx.split('|'); c.checked=(M.sel.get(k)||new Set()).has(t);});
+  root.querySelectorAll('[data-mxn]').forEach(i=>{const [id,t]=i.dataset.mxn.split('|'), g=M.lots.find(x=>x.id===id);
+    if(document.activeElement!==i) i.value=smpMxLive(g).filter(u=>(M.sel.get(smpMxKey(id,u.n))||new Set()).has(t)).length;});
+  root.querySelectorAll('[data-mxc]').forEach(el=>{const t=M.cols.find(x=>x.id===el.dataset.mxc), a=smpMxCount(M,t), p=+t.pieces||0;
+    el.textContent=p?tx('mx_of',a,p):tx('mx_n',a); el.className='mx-c '+(p&&a<p?'lo':p&&a>p?'hi':'ok');});
+}
+/* A change in the table: one tick, or "the first N units of this code" for a test. */
+function smpMxChange(M,el,root){
+  if(el.dataset.mx){const [k,t]=el.dataset.mx.split('|'), set=M.sel.get(k)||M.sel.set(k,new Set()).get(k); el.checked?set.add(t):set.delete(t); M.dirty.add(k.split(':')[0]);}
+  else{const [id,t]=el.dataset.mxn.split('|'), g=M.lots.find(x=>x.id===id), n=Math.max(0,Math.min(smpMxLive(g).length,parseInt(el.value)||0));
+    smpMxLive(g).forEach((u,i)=>{const k=smpMxKey(id,u.n), set=M.sel.get(k)||M.sel.set(k,new Set()).get(k); i<n?set.add(t):set.delete(t);}); M.dirty.add(id);}
+  smpMxPaint(M,root);
+}
+/* The unit's list after the table: what it had outside the table's columns plus what is ticked. */
+function smpMxUnitTests(M,l,u){
+  const cols=new Set(M.cols.map(x=>x.id)), keep=smpUnitTests(l,u).map(x=>x.id).filter(id=>!cols.has(id));
+  return [...keep,...M.cols.map(x=>x.id).filter(id=>(M.sel.get(smpMxKey(l.id,u.n))||new Set()).has(id))];
+}
+function smpOpenMx(p){
+  if(S.ro) return; p=smpPlrKey(p);
+  const lots=S.samples.filter(l=>(l.plrs||[]).includes(p)).sort((a,b)=>a.code.localeCompare(b.code));
+  S.smp.mx=smpMxModel(lots,smpTestsOfPlr(p)); S.smp.mx.plr=p;
+  dlg.dataset.kind='smp-mx'; dlg.dataset.id=p;
+  dlg.innerHTML=smpShell(tx('mx_eyebrow'),tx('mx_title',p),`<p class="note">${esc(tx('mx_help'))}</p><div id="smp-mx">${smpMxHtml(S.smp.mx)}</div>`,
+    `<span class="sp"></span><button type="button" class="btn ghost" data-act="close">${esc(tx('cancel'))}</button><button type="button" class="btn primary" data-sa="mx-save">${esc(tx('save'))}</button>`);
+  if(!dlg.open) dlg.showModal(); smpMxPaint(S.smp.mx,$('#smp-mx'));
+}
+async function smpSaveMx(){
+  if(S.ro||!db) return; const M=S.smp.mx, now=nowIso();
+  const jobs=[...M.dirty].map(id=>S.samples.find(l=>l.id===id)).filter(Boolean).map(l=>db.doc(`${COL.samples}/${l.id}`).update({
+    units:(l.units||[]).map(u=>u.removed?u:{...u,tests:smpMxUnitTests(M,l,u)}),log:[...(l.log||[]),smpLog('log_tests')],updated:now}));
+  try{await Promise.all(jobs); dlg.close(); if(jobs.length) toast(tx('mx_saved')); render();}catch(e){formErr(errMsg(e));}
 }
 const smpPropRerender=()=>dlg.open&&dlg.dataset.kind==='smp-gen'?smpGenRender():render();
 
 /* Board cards and the test editor show the samples of the PLR. */
 function smpTestChip(t){
-  if(!t.plr) return ''; const p=smpPieces(t.plr), r=smpRecv(t.plr); if(!p&&!r||!r&&smpOld(t.plr)) return '';
+  if(!t.plr) return '';
+  /* With codes for the PLR, the chip counts the units assigned to this test; before that, the pieces ARAS asks for. */
+  const mine=smpUnitsOfTest(t), has=S.samples.some(l=>(l.plrs||[]).includes(smpPlrKey(t.plr)));
+  const p=has?mine.length:smpPieces(t.plr), r=has?mine.filter(({u})=>u.state!=='expected').length:0;
+  if(!p&&!r||!has&&smpOld(t.plr)) return '';
   return `<span class="chip smp-chip ${p&&r<p&&counts(t)?'warn':''}" title="${esc(tx('ed_title',t.plr))}">📦 ${esc(tx('chip',r,p))}</span>`;
 }
 function smpEditorBlock(t){
@@ -1889,9 +2015,9 @@ function smpCard(g){
   return `<article class="pcard ${g.rc}">
     <div class="pc-h"><div class="who"><span class="plr">${esc(g.plr)}</span><div class="chips">${smpProj(g.project)}</div>${g.requester?`<span class="by">${esc(tx('by'))} ${esc(g.requester)}</span>`:''}</div>
       <div class="recv"><b>${g.recv}</b>${g.pieces?` / ${g.pieces}`:''}<br>${esc(g.pieces?tx('recvOf',g.recv,g.pieces):tx('recvN'))}<div class="prog"><span style="width:${pct}%"></span></div></div></div>
-    ${g.tests.length?`<ol class="qlines">${g.tests.map(x=>`<li><span class="seq">${esc(x.sequence||'·')}</span><button type="button" class="link ref" data-act="edit" data-id="${esc(x.id)}">${esc(x.qtp)}</button><span class="tt" title="${esc(x.title)}">${esc(x.title)}</span>${estPill(x.status)}${resTag(x.result)}</li>`).join('')}</ol>`:''}
+    ${g.tests.length?`<ol class="qlines">${g.tests.map(x=>`<li><span class="seq">${esc(x.sequence||'·')}</span><button type="button" class="link ref" data-act="edit" data-id="${esc(x.id)}">${esc(x.qtp)}</button><span class="tt" title="${esc(x.title)}">${esc(x.title)}</span>${g.lots.length?`<span class="mx-n" title="${esc(tx('mx_nT'))}">${smpUnitsOfTest(x).length}${+x.pieces?`/${+x.pieces}`:''}</span>`:''}${estPill(x.status)}${resTag(x.result)}</li>`).join('')}</ol>`:''}
     <div class="lots">${shown.map(l=>smpLotBtn(l,g.plr)).join('')||(g.lots.length?'':`<p class="note">${esc(tx('noLots'))}</p>`)}${hidden?`<span class="hidden-n">${esc(tx('hiddenN',hidden))}</span>`:''}</div>
-    <div class="pc-f">${status}${g.exp.length?`<span class="wtag mut">${esc(tx('expN',g.exp.length))}</span>`:''}<span class="sp"></span>${g.legacy||S.ro?'':`${g.exp.length?`<button class="btn sm primary" data-sa="recv-exp" data-plr="${esc(g.plr)}">${esc(tx('recvExp',g.exp.length))}</button>`:''}<button class="btn sm" data-sa="gen" data-plr="${esc(g.plr)}">${esc(tx('gen'))}</button><button class="btn sm" data-sa="assign" data-plr="${esc(g.plr)}">${esc(tx('assign'))}</button><button class="btn sm" data-sa="receive" data-plr="${esc(g.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
+    <div class="pc-f">${status}${g.exp.length?`<span class="wtag mut">${esc(tx('expN',g.exp.length))}</span>`:''}<span class="sp"></span>${g.legacy||S.ro?'':`${g.exp.length?`<button class="btn sm primary" data-sa="recv-exp" data-plr="${esc(g.plr)}">${esc(tx('recvExp',g.exp.length))}</button>`:''}${g.lots.length&&g.tests.length>1?`<button class="btn sm" data-sa="mx" data-plr="${esc(g.plr)}">${esc(tx('mx_btn'))}</button>`:''}<button class="btn sm" data-sa="gen" data-plr="${esc(g.plr)}">${esc(tx('gen'))}</button><button class="btn sm" data-sa="assign" data-plr="${esc(g.plr)}">${esc(tx('assign'))}</button><button class="btn sm" data-sa="receive" data-plr="${esc(g.plr)}">${esc(tx('receiveFor'))}</button>`}</div>
   </article>`;
 }
 function smpList(){
@@ -2025,28 +2151,38 @@ function smpOpenLot(id,focusN){
       ${unlinked.map(p=>`<p class="note">${esc(p)} · ${esc(tx('plrUnknown'))}</p>`).join('')}`:''}</div>
     <details><summary>${esc(tx('history'))} (${(l.log||[]).length})</summary><ul class="log">${[...(l.log||[])].reverse().map(e=>`<li><time>${fmt(String(e.at||'').slice(0,10))}</time>${esc(smpLogTxt(e))}${e.by?` <span class="muted">· ${esc(e.by)}</span>`:''}</li>`).join('')}</ul></details>`;
   dlg.innerHTML=smpShell(tx('lot_eyebrow',l.code),l.desc,body,`${S.ro?'':`<button type="button" class="btn ghost danger" data-sa="del">${esc(tx('del'))}</button>`}<button type="button" class="btn" data-sa="print-lot">🏷 ${esc(tx('printLot'))}</button><span class="sp"></span><button type="button" class="btn ghost" data-act="close">${esc(S.ro?tx('close'):tx('cancel'))}</button>${S.ro?'':`<button class="btn primary" type="submit">${esc(tx('save'))}</button>`}`);
-  S.smp.edit.linked=new Set(tests.map(x=>x.id)); S.smp.edit.plrs=[...(l.plrs||[])];
+  S.smp.edit.plrs=[...(l.plrs||[])]; smpLotMx(l);
   if(!dlg.open) dlg.showModal();
   smpLotUnits(); smpLotTestsBox();
   if(focusN){const el=dlg.querySelector(`[data-un="${focusN}"][data-f="state"]`); if(el) el.focus();}
 }
-/* Every test of the reception's PLRs with a tick: unticking one unlinks it from these samples. */
+/* The reception's own assignment table: its units against the tests of its PLRs. `from` is the saved reception the
+   current ticks come from; the model follows the units and PLRs being edited. */
+function smpLotMx(from){
+  const e=S.smp.edit, prev=e.mx, cols=e.plrs.flatMap(smpTestsOfPlr);
+  const M=smpMxModel([{...(from||e),id:e.id,code:e.code,desc:e.desc,plrs:e.plrs,units:e.units}],cols);
+  M.lots[0].units=e.units; // the live list: units added or withdrawn in the dialog show at once
+  if(prev){ M.dirty=prev.dirty; const ids=new Set(cols.map(x=>x.id));
+    prev.sel.forEach((set,k)=>M.sel.set(k,new Set([...set].filter(id=>ids.has(id))))); }
+  e.mx=M;
+}
 function smpLotTestsBox(){
   const box=$('#smp-lot-tests'); if(!box||S.ro) return; const e=S.smp.edit;
-  box.innerHTML=e.plrs.map(p=>{const all=smpTestsOfPlr(p), t0=all[0]||{};
-    return `<div class="lt-plr"><div class="row"><b class="ref">${esc(p)}</b>${t0.project?smpProj(t0.project):''}<span class="sp"></span>${e.plrs.length>1?`<button type="button" class="btn sm ghost danger" data-sa="lt-rm-plr" data-plr="${esc(p)}">${esc(tx('ltRm'))}</button>`:''}</div>
-    ${all.length?`<ol class="qlines lt-pick">${all.map(x=>{const on=e.linked.has(x.id);
-      return `<li class="${on?'':'off'}"><input type="checkbox" data-lt="${esc(x.id)}" ${on?'checked':''} aria-label="${esc(x.plr)} · ${esc(x.qtp)}"><span class="seq">${esc(x.sequence||'·')}</span><button type="button" class="link ref" data-act="edit" data-id="${esc(x.id)}">${esc(x.qtp)}</button><span class="tt">${esc(x.title||'')}</span>${estPill(x.status)}${resTag(x.result)}</li>`;}).join('')}</ol>`
-      :`<p class="note">${esc(smpLegacy(p)?tx('legacy'):tx('plrUnknown'))}</p>`}</div>`;}).join('');
+  box.innerHTML=`<div class="chips lt-plrs">${e.plrs.map(p=>{const t0=smpTestsOfPlr(p)[0];
+      return `<span class="lt-chip"><b class="ref">${esc(p)}</b>${t0?'':` <small>${esc(smpLegacy(p)?tx('legacy'):tx('plrUnknown'))}</small>`}${e.plrs.length>1?`<button type="button" class="link" data-sa="lt-rm-plr" data-plr="${esc(p)}" aria-label="${esc(tx('ltRm'))} ${esc(p)}" title="${esc(tx('ltRm'))}">×</button>`:''}</span>`;}).join('')}</div>
+    <div id="smp-mx">${smpMxHtml(e.mx)}</div>`;
+  smpMxPaint(e.mx,box);
 }
 /* PLRs known from the tests, for the "assign to another PLR" pickers. */
 const smpPlrOptions=()=>[...new Map(S.tests.filter(x=>x.plr).map(x=>[smpPlrKey(x.plr),x])).values()].sort((a,b)=>smpPlrKey(b.plr).localeCompare(smpPlrKey(a.plr))).map(x=>`<option value="${esc(smpPlrKey(x.plr))}">${esc(projectNo(x))} · ${esc(x.title||'')}</option>`).join('');
 function smpLtAdd(){
   const i=$('#smp-lt-add'), p=smpPlrKey(i&&i.value), e=S.smp.edit; if(!p) return;
-  if(!e.plrs.includes(p)){e.plrs.push(p); smpTestsOfPlr(p).forEach(x=>e.linked.add(x.id));}
+  if(!e.plrs.includes(p)){ e.plrs.push(p); smpLotMx();
+    /* A new PLR starts with every unit in all its tests, as when samples are reused from its card. */
+    smpTestsOfPlr(p).forEach(x=>e.units.forEach(u=>{const k=smpMxKey(e.id,u.n); (e.mx.sel.get(k)||e.mx.sel.set(k,new Set()).get(k)).add(x.id);})); }
   i.value=''; smpLotTestsBox();
 }
-function smpLtRm(p){const e=S.smp.edit; if(e.plrs.length<2) return; e.plrs=e.plrs.filter(x=>x!==p); smpTestsOfPlr(p).forEach(x=>e.linked.delete(x.id)); smpLotTestsBox();}
+function smpLtRm(p){const e=S.smp.edit; if(e.plrs.length<2) return; e.plrs=e.plrs.filter(x=>x!==p); smpLotMx(); smpLotTestsBox();}
 function smpLotUnits(){
   const l=S.smp.edit;
   $('#smp-lot-units').innerHTML=`<table class="utbl"><thead><tr><th>${esc(tx('u_code'))}</th><th>${esc(tx('u_state'))}</th><th>${esc(tx('u_sn'))}</th><th>${esc(tx('u_loc'))}</th><th>${esc(tx('u_note'))}</th><th>${esc(tx('u_lbl'))}</th><th></th></tr></thead><tbody>${(l.units||[]).map(u=>`<tr class="${u.removed?'rm':''}">
@@ -2082,7 +2218,10 @@ async function smpSaveAssign(){
   if(S.ro||!db) return; const A=S.smp.as, now=nowIso();
   const lots=[...A.sel].map(id=>S.samples.find(x=>x.id===id)).filter(l=>l&&!(l.plrs||[]).includes(A.plr));
   try{
-    await Promise.all(lots.map(l=>db.doc(`${COL.samples}/${l.id}`).update({plrs:[...(l.plrs||[]),A.plr],log:[...(l.log||[]),smpLog('log_plrAdd',A.plr)],updated:now})));
+    const nuevos=smpTestsOfPlr(A.plr).map(x=>x.id);
+    await Promise.all(lots.map(l=>db.doc(`${COL.samples}/${l.id}`).update({plrs:[...(l.plrs||[]),A.plr],
+      ...((l.units||[]).some(u=>Array.isArray(u.tests))?{units:l.units.map(u=>Array.isArray(u.tests)?{...u,tests:[...new Set([...u.tests,...nuevos])]}:u)}:{}),
+      log:[...(l.log||[]),smpLog('log_plrAdd',A.plr)],updated:now})));
     dlg.close(); toast(tx('as_done',lots.length,A.plr)); render();
   }catch(e){formErr(errMsg(e));}
 }
@@ -2101,19 +2240,19 @@ async function smpSaveLot(){
     if(u.removed&&!o.removed) log.push(smpLog('log_rm',c));
     else if(!u.removed&&o.removed) log.push(smpLog('log_back',c));
     else if(u.state!==o.state) log.push(smpLog('log_state',c,{st:o.state},{st:u.state})); }
-  /* Linked tests: a PLR with every test ticked stores none, which means "all of them" (tests ARAS adds later too).
-     A PLR kept in the reception needs at least one test; to unlink it completely, take it out of the PLR field.
-     Removing a PLR from the reception drops its tests. */
-  const ticked=[];
-  for(const p of plrs){ const all=smpTestsOfPlr(p); if(!all.length) continue;
-    const mine=all.filter(x=>e.linked.has(x.id));
-    if(!mine.length) return formErr(tx('errLinked',p));
-    if(mine.length<all.length) ticked.push(...mine.map(x=>x.id)); }
-  const prevT=smpLotTests(old).map(x=>x.id).sort().join(), nextT=smpLotTests({...old,plrs,tests:ticked}).map(x=>x.id).sort().join();
-  if(prevT!==nextT&&plrs.join()===(old.plrs||[]).join()) log.push(smpLog('log_tests'));
+  /* Tests per unit. If the table was touched, every unit gets its own list. If not, nothing changes: units that had a
+     list keep it (without the tests of a PLR taken out) and the rest go on following the reception, where a PLR
+     without ticked tests means all of them, the ones ARAS adds later too. */
+  const M=e.mx, touched=M.dirty.size>0, okIds=new Set(plrs.flatMap(p=>smpTestsOfPlr(p).map(x=>x.id)));
+  const unitTests=u=>{const o=(old.units||[]).find(x=>x.n===u.n);
+    if(touched) return [...(M.sel.get(smpMxKey(e.id,u.n))||[])].filter(id=>okIds.has(id));
+    if(o&&Array.isArray(o.tests)) return o.tests.filter(id=>okIds.has(id)).concat(plrs.filter(p=>!(old.plrs||[]).includes(p)).flatMap(p=>smpTestsOfPlr(p).map(x=>x.id)));
+    return null;};
+  if(touched) log.push(smpLog('log_tests'));
   if(!fields.received&&e.units.some(u=>u.state!=='expected'&&!u.removed&&((old.units||[]).find(x=>x.n===u.n)||{}).state==='expected')) fields.received=iso(todayMs());
-  const patch={...fields,plrs,units:e.units.map(({n,state,serial,loc,note,removed,printed})=>({n,state,serial:String(serial||'').trim(),loc:String(loc||'').trim(),note:String(note||'').trim(),removed:!!removed,printed:!!printed})),
-    tests:ticked,log:[...(old.log||[]),...log],updated:nowIso()};
+  const patch={...fields,plrs,units:e.units.map(u=>{const {n,state,serial,loc,note,removed,printed}=u, t=unitTests(u);
+      return {n,state,serial:String(serial||'').trim(),loc:String(loc||'').trim(),note:String(note||'').trim(),removed:!!removed,printed:!!printed,...(t?{tests:t}:{})};}),
+    tests:(old.tests||[]).filter(id=>okIds.has(id)),log:[...(old.log||[]),...log],updated:nowIso()};
   try{await db.doc(`${COL.samples}/${old.id}`).update(patch); dlg.close(); toast(tx('saved',old.code));}catch(err){formErr(errMsg(err));}
 }
 async function smpDeleteLot(btn){
@@ -2155,7 +2294,7 @@ const CE_URL='https://polinya-lab.github.io/management-tools/control-ensayos/';
 const smpQrUrl=(l,code)=>{const p=(l.plrs||[]).find(x=>!smpLegacy(x)); return p?`${CE_URL}#queue?plr=${encodeURIComponent(p)}`:smpUrl(code);};
 function smpLabel(k,c){
   const x=smpByKey(k); if(!x) return ''; const {l,u}=x, code=smpCode(l,u), sz=SMP_LABELS[c.size]||SMP_LABELS['99012'];
-  const qtps=smpLotTests(l).map(y=>y.qtp);
+  const qtps=[...new Set(smpUnitTests(l,u).map(y=>y.qtp))];
   const plr=(l.plrs||[]).join(' · '), qtp=qtps.length?qtps[0]+(qtps.length>1?` +${qtps.length-1}`:''):'';
   const date=c.date&&l.received?fmt(l.received):'';
   /* Each monospaced line shrinks only if it would not fit the text column next to the QR (the barcode takes a strip at
@@ -2414,8 +2553,8 @@ document.addEventListener('click',ev=>{
   else if(a==='clear-sel'){V.sel.clear(); render();}
   else if(a==='qty'){const i=$('#smp-qty'); i.value=Math.max(1,(parseInt(i.value)||1)+ +el.dataset.d); V.rc.qtyTouched=true; smpRcResize(i.value);}
   else if(a==='rc-save-print'){el.disabled=true; Promise.resolve(smpSaveReceive(true)).finally(()=>{if(el.isConnected) el.disabled=false;});}
-  else if(a==='add-unit'){const e=V.edit; e.units.push({n:Math.max(0,...e.units.map(u=>u.n))+1,state:'received',serial:'',loc:'',note:'',removed:false,printed:false}); smpLotUnits();}
-  else if(a==='rm-unit'||a==='restore-unit'){const u=V.edit.units.find(x=>x.n===+el.dataset.n); if(u){u.removed=a==='rm-unit'; smpLotUnits();}}
+  else if(a==='add-unit'){const e=V.edit; e.units.push({n:Math.max(0,...e.units.map(u=>u.n))+1,state:'received',serial:'',loc:'',note:'',removed:false,printed:false}); smpLotUnits(); smpLotMx(); smpLotTestsBox();}
+  else if(a==='rm-unit'||a==='restore-unit'){const u=V.edit.units.find(x=>x.n===+el.dataset.n); if(u){u.removed=a==='rm-unit'; smpLotUnits(); smpLotMx(); smpLotTestsBox();}}
   else if(a==='del') smpDeleteLot(el);
   else if(a==='print-lot'){const l=S.samples.find(x=>x.id===dlg.dataset.id); if(l) smpOpenLabels(smpLive(l).map(u=>smpKey(l,u)));}
   else if(a==='lb-all'){V.lb.checked=new Set(V.lb.keys); smpLbSide(); smpLbPreview();}
@@ -2423,6 +2562,11 @@ document.addEventListener('click',ev=>{
   else if(a==='do-print'){ if(impDest(smpLblCfg())==='lab') impSend(); else smpPrint(); }
   else if(a==='imp-retry') impRetry(el.dataset.id);
   else if(a==='gen') smpOpenGen(el.dataset.plr);
+  else if(a==='gen-add'){V.gen.groups.push({desc:'',qty:1}); smpGenRender(); const i=dlg.querySelector(`[data-gen="desc"][data-i="${V.gen.groups.length-1}"]`); if(i) i.focus();}
+  else if(a==='gen-rm'){V.gen.groups.splice(+el.dataset.i,1); smpGenRender();}
+  else if(a==='gen-ok'){el.disabled=true; Promise.resolve(smpGenSave()).finally(()=>{if(el.isConnected) el.disabled=false;});}
+  else if(a==='mx') smpOpenMx(el.dataset.plr);
+  else if(a==='mx-save'){el.disabled=true; Promise.resolve(smpSaveMx()).finally(()=>{if(el.isConnected) el.disabled=false;});}
   else if(a==='prop-mode'){const p=el.dataset.plr; V.prop[p]={...(V.prop[p]||{}),mode:el.dataset.m,qty:{}}; smpPropRerender();}
   else if(a==='prop-ok'||a==='prop-ok-print'){el.disabled=true; Promise.resolve(smpValidate([el.dataset.plr],a==='prop-ok-print')).finally(()=>{if(el.isConnected) el.disabled=false;});}
   else if(a==='prop-all'){ev.preventDefault(); el.disabled=true; Promise.resolve(smpValidate(smpProposals().map(P=>P.plr),false)).finally(()=>{if(el.isConnected) el.disabled=false;});}
@@ -2432,6 +2576,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target.id==='smp-lt-add'){ev.preventDefault(); smpLtAdd();} });
 document.addEventListener('input',ev=>{
   const el=ev.target;
+  if(el.dataset.gen){const g=S.smp.gen.groups[+el.dataset.i]; if(g){ if(el.dataset.gen==='qty') g.qty=Math.max(0,Math.min(200,parseInt(el.value)||0)); else g.desc=el.value; smpGenSum(); } return;}
   if(dlg.dataset.kind==='smp-rc'&&el.id==='f-plr') smpRcPlr();
   else if(el.id==='smp-qty'){S.smp.rc.qtyTouched=true; smpRcResize(el.value);}
   else if(el.dataset.rcu!=null) S.smp.rc.units[+el.dataset.rcu][el.dataset.f]=el.value;
@@ -2447,7 +2592,7 @@ document.addEventListener('change',ev=>{
   else if(el.id==='smp-phase'){V.phase=el.value; render();}
   else if(el.id==='smp-only-missing'){V.onlyMissing=el.checked; render();}
   else if(el.dataset.as){const A=S.smp.as.sel; el.checked?A.add(el.dataset.as):A.delete(el.dataset.as); smpAssignCount();}
-  else if(el.dataset.lt){const L=S.smp.edit.linked; el.checked?L.add(el.dataset.lt):L.delete(el.dataset.lt); el.closest('li').classList.toggle('off',!el.checked);}
+  else if(el.dataset.mx||el.dataset.mxn){const lot=dlg.dataset.kind==='smp-lot'; smpMxChange(lot?S.smp.edit.mx:S.smp.mx,el,lot?$('#smp-lot-tests'):$('#smp-mx'));}
   else if(el.dataset.un&&el.dataset.f==='state'){const u=V.edit.units.find(x=>x.n===+el.dataset.un); if(u){u.state=el.value; smpLotUnits();}}
   else if(el.id==='smp-all-to'&&el.value){V.edit.units.forEach(u=>{if(!u.removed) u.state=el.value;}); el.value=''; smpLotUnits();}
   else if(el.dataset.lbk){el.checked?V.lb.checked.add(el.dataset.lbk):V.lb.checked.delete(el.dataset.lbk); smpLbPreview();}
@@ -2863,6 +3008,7 @@ function relang(){
   else if(k==='smp-as'){const as=V.as; smpOpenAssign(id); V.as=as; const q=$('#smp-as-q'); if(q) q.value=as.q; smpAssignList();}
   else if(k==='smp-lb'){smpOpenLabels(keep.lb.keys); V.lb=keep.lb; smpLbSide(); smpLbPreview();}
   else if(k==='smp-gen') smpGenRender();
+  else if(k==='smp-mx'){const M=V.mx; smpOpenMx(id); V.mx=M; $('#smp-mx').innerHTML=smpMxHtml(M); smpMxPaint(M,$('#smp-mx'));}
   put();
   if(k==='qtp'){const en=$('#f-profile').value==='endurance'; $('#endu-fields').hidden=!en; $('#even-fields').hidden=en;}
   if(k==='test') liveHints();

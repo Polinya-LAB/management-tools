@@ -345,6 +345,22 @@ img{max-width:100%}
 .imp-jobs li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
 .imp-jobs time{color:var(--muted);font-variant-numeric:tabular-nums}.imp-jobs .cods{font-family:var(--f-mono)}
 .imp-jobs .imp-tag{font-weight:600}.imp-impreso .imp-tag{color:var(--ok,#1a7f4b)}.imp-error .imp-tag,.imp-msg{color:var(--crit,#b42318)}
+#dlg[data-kind="smp-mx"]{width:min(1180px,96vw);max-width:96vw}
+.mx-wrap{border:1px solid var(--line);border-radius:var(--r);max-height:56vh;overflow:auto}
+.mx{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+.mx th,.mx td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mx thead th{position:sticky;top:0;background:var(--surface);z-index:2;vertical-align:bottom;border-bottom:1px solid var(--line-strong,var(--line))}
+.mx th:first-child{position:sticky;left:0;background:var(--surface);text-align:left;z-index:1}.mx thead th:first-child{z-index:3}
+.mx-t small{display:block;font-weight:400;color:var(--muted)}.mx-t .tt{max-width:128px;margin:0 auto;overflow:hidden;text-overflow:ellipsis}
+.mx-t .mx-c{font-weight:700;font-variant-numeric:tabular-nums}.mx-c.lo{color:var(--warn)}.mx-c.hi{color:var(--crit)}.mx-c.ok{color:var(--ok)}
+.mx-g th,.mx-g td{background:var(--surface-2);border-top:1px solid var(--line)}.mx .mx-g th:first-child{background:var(--surface-2)}
+.mx-g th .ds{font-weight:400;margin-left:6px}.mx-g th small{display:block;font-weight:400;color:var(--muted)}
+.mx-g input{width:58px;text-align:center;padding:2px 4px}
+.mx tbody tr:not(.mx-g) th{padding-left:22px;font-weight:500}
+.gen-tbl input:not([type=number]){width:100%;min-width:220px}.gen-tbl input[type=number]{width:76px}
+.lt-plrs{margin-bottom:8px}.lt-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.lt-chip small{color:var(--muted)}.lt-chip .link{font-size:16px;line-height:1;text-decoration:none}
+.qlines .mx-n{flex:none;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px}
 .lt-plr{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:8px;display:grid;gap:6px}
 .lt-add input{flex:1;min-width:140px;max-width:260px}
 .as-list{display:grid;gap:6px;max-height:50vh;overflow:auto}
